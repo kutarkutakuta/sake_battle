@@ -206,6 +206,14 @@ export default function GameManager() {
     }
   };
 
+  const handleBackFromBattle = () => {
+    // バトル画面からカード選択画面に戻る
+    setGameState('cardSelection');
+    setSelectionStep('opponent');
+    // opponentCardをクリアして再選択可能にする
+    setOpponentCard(null);
+  };
+
   const resetGame = () => {
     setGameState('menu');
     setPlayerCard(null);
@@ -562,7 +570,7 @@ https://sake-battle.vercel.app/`;
         playerCard={playerCard}
         opponentCard={opponentCard}
         onBattleEnd={handleBattleEnd}
-        onBack={resetGame}
+        onBack={handleBackFromBattle}
       />
     );
   }
