@@ -40,9 +40,9 @@ const getFlavorBonus = (card: SakeCard) => {
     
     // 防御力ボーナス
     defenseBonus:
-      flavorMultipliers.芳醇 * 0.3 +    // 防御↑↑
+      flavorMultipliers.芳醇 * 0.15 +   // 防御↑
       flavorMultipliers.重厚 * 0.45 +   // 防御↑↑↑
-      flavorMultipliers.穏やか * 0.15 - // 防御↑
+      flavorMultipliers.穏やか * 0.3 +  // 防御↑↑
       flavorMultipliers.華やか * 0.1 -  // 防御↓
       flavorMultipliers.ドライ * 0.1 -  // 防御↓
       flavorMultipliers.軽快 * 0.2 +    // 防御↓↓
@@ -68,7 +68,14 @@ const getFlavorBonus = (card: SakeCard) => {
     // 先制率ボーナス
     speedBonus:
       flavorMultipliers.軽快 * 0.2 +    // 先制率↑
-      popularityBonus * 0.08            // 人気度による先制率ボーナス（0.2→0.08に削減）
+      popularityBonus * 0.08,           // 人気度による先制率ボーナス（0.2→0.08に削減）
+    
+    // 回避率ボーナス
+    evasionBonus:
+      flavorMultipliers.軽快 * 0.3 +    // 回避率↑↑
+      flavorMultipliers.芳醇 * 0.1 -    // 回避率↑
+      flavorMultipliers.重厚 * 0.15 +   // 回避率↓
+      popularityBonus * 0.05            // 人気度による回避率ボーナス
   };
 };
 
@@ -116,7 +123,8 @@ export default function BattleArena({
     
     const enhancedAttack = attacker.attack * (1 + attackerBonus.attackBonus);
     const enhancedDefense = defender.defense * (1 + defenderBonus.defenseBonus);
-    const evasionChance = defender.evasion / 200; // 最大50%回避
+    const enhancedEvasion = defender.evasion * (1 + defenderBonus.evasionBonus);
+    const evasionChance = enhancedEvasion / 200; // 最大50%回避（回避ボーナス適用）
     
     // 必殺技ゲージからの必殺技か通常の確率必殺技かを判定
     let isSpecialAttack = isSpecialMove;

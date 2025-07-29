@@ -227,7 +227,7 @@ export default function SakeCardComponent({
           </div>
           
           <div style={statStyle}>
-            <span style={{ color: '#333', fontWeight: '500' }}>🍯 芳醇 (ﾊﾞﾗﾝｽ)</span>
+            <span style={{ color: '#333', fontWeight: '500' }}>🍯 芳醇 (バランス)</span>
             <div style={statBarStyle()}>
               <div style={statFillStyle(card.defense)}></div>
             </div>
@@ -235,7 +235,7 @@ export default function SakeCardComponent({
           </div>
           
           <div style={statStyle}>
-            <span style={{ color: '#333', fontWeight: '500' }}>⛰️ 重厚 (防御)</span>
+            <span style={{ color: '#333', fontWeight: '500' }}>⛰️ 重厚 (体力)</span>
             <div style={statBarStyle()}>
               <div style={statFillStyle(card.hp)}></div>
             </div>
@@ -259,7 +259,7 @@ export default function SakeCardComponent({
           </div>
           
           <div style={statStyle}>
-            <span style={{ color: '#333', fontWeight: '500' }}>🦋 軽快 (速さ)</span>
+            <span style={{ color: '#333', fontWeight: '500' }}>🦋 軽快 (スピード)</span>
             <div style={statBarStyle()}>
               <div style={statFillStyle(card.evasion)}></div>
             </div>
