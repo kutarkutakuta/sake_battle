@@ -174,12 +174,41 @@ export default function GameManager() {
     const resultText = gameResult.winner === 'player' ? '勝利' : '敗北';
     const emoji = gameResult.winner === 'player' ? '🎉' : '😢';
     
+    // 最後のログから技名を抽出
+    const lastLog = gameResult.battleLog[gameResult.battleLog.length - 2]; // 最後から2番目（勝利ログの直前）
+    let finalTechniqueText = '';
+    
+    if (lastLog) {
+      // 技名の抽出（《》で囲まれた技名を探す）
+      const techniqueMatch = lastLog.match(/《(.+?)》/);
+      if (techniqueMatch) {
+        const technique = techniqueMatch[1];
+        if (gameResult.winner === 'player') {
+          finalTechniqueText = `\n🗡️ 決め技: ${technique}`;
+        } else {
+          finalTechniqueText = `\n💀 やられた技: ${technique}`;
+        }
+      } else {
+        // 《》がない場合は、技名っぽい部分を抽出
+        const simpleMatch = lastLog.match(/([\w\s・]+)！/);
+        if (simpleMatch) {
+          const technique = simpleMatch[1].replace(/の$/, ''); // 「の」を除去
+          if (gameResult.winner === 'player') {
+            finalTechniqueText = `\n🗡️ 決め技: ${technique}`;
+          } else {
+            finalTechniqueText = `\n💀 やられた技: ${technique}`;
+          }
+        }
+      }
+    }
+    
     const tweetText = `${emoji} 日本酒バトルで${resultText}！
 🍶 ${gameResult.playerCard.name} vs ${gameResult.opponentCard.name}
 ⚔️ ${gameResult.turnCount}ターンで決着
-🏆 勝者: ${gameResult.winner === 'player' ? gameResult.playerCard.name : gameResult.opponentCard.name}
+🏆 勝者: ${gameResult.winner === 'player' ? gameResult.playerCard.name : gameResult.opponentCard.name}${finalTechniqueText}
 
-#日本酒バトル`;
+#日本酒バトル
+https://sake-battle.vercel.app/`;
 
     const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
     window.open(url, '_blank', 'width=550,height=420');
@@ -470,13 +499,13 @@ export default function GameManager() {
 
   if (gameState === 'result' && gameResult) {
     return (
-      <div style={{
+      <div className="result-main-container" style={{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         padding: '1rem',
         minHeight: '100vh',
-        maxHeight: '100vh',
+        maxHeight: 'calc(100vh - 2rem)',
         overflow: 'hidden'
       }}>
         <style>{`
@@ -500,6 +529,21 @@ export default function GameManager() {
               width: 100% !important;
               font-size: 1rem !important;
               padding: 0.8rem 1rem !important;
+            }
+          }
+          
+          /* モバイルでのビューポート調整 */
+          @media (max-width: 768px) {
+            .result-main-container {
+              max-height: calc(100vh - 4rem) !important;
+              padding-bottom: 2rem !important;
+            }
+          }
+          
+          @supports (-webkit-touch-callout: none) {
+            /* iOS Safari用 */
+            .result-main-container {
+              max-height: calc(100vh - 6rem) !important;
             }
           }
         `}</style>
