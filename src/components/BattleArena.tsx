@@ -624,9 +624,9 @@ export default function BattleArena({
           box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
           border: 2px solid;
           animation: overlayFadeIn 0.7s ease-out;
-          max-width: 80vw;
+          max-width: 90vw;
           word-wrap: break-word;
-          min-width: 200px;
+          min-width: 320px;
         }
         
         /* デスクトップでの位置調整 */
@@ -772,7 +772,7 @@ export default function BattleArena({
         alignItems: 'center', 
         marginBottom: '1rem' 
       }}>
-        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', margin: 0 }}>
+        <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: 0 }}>
           ⚔️ 日本酒バトル
         </h2>
       </div>

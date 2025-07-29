@@ -598,7 +598,8 @@ https://sake-battle.vercel.app/`;
         paddingRight: isMobile ? '0.5rem' : '1rem',
         paddingBottom: isMobile ? '5rem' : '2rem',
         minHeight: isMobile ? '100dvh' : '100vh',
-        maxHeight: isMobile ? 'calc(100vh - 6rem)' : 'none'
+        maxHeight: isMobile ? 'calc(100vh - 6rem)' : 'none',
+        boxSizing: 'border-box'
       }}>
         <div style={{
           maxWidth: '1200px',
@@ -659,12 +660,13 @@ https://sake-battle.vercel.app/`;
           textAlign: 'center',
           width: '100%',
           padding: isMobile ? '1rem' : '1.5rem',
-          margin: isMobile ? '0 1rem' : '0',
+          margin: '0',
           backgroundColor: gameResult.winner === 'player' ? '#e8f5e8' : '#ffeaea',
           borderRadius: '12px',
           border: `3px solid ${gameResult.winner === 'player' ? '#4CAF50' : '#f44336'}`,
           display: 'flex',
-          flexDirection: 'column'
+          flexDirection: 'column',
+          boxSizing: 'border-box'
         }}>
           <h2 style={{
             fontSize: isMobile ? '2rem' : '2.5rem',
