@@ -20,7 +20,7 @@ export default function SakeCardComponent({
   const cardStyle: React.CSSProperties = {
     border: `2px solid ${isSelected ? '#4CAF50' : '#ddd'}`,
     borderRadius: '12px',
-    padding: '1rem',
+    padding: '0.8rem',
     backgroundColor: isSelected ? '#f0f8ff' : 'white',
     cursor: onClick ? 'pointer' : 'default',
     transition: 'all 0.3s ease',
@@ -29,7 +29,8 @@ export default function SakeCardComponent({
       : '0 2px 8px rgba(0, 0, 0, 0.1)',
     transform: isSelected ? 'translateY(-2px)' : 'none',
     minWidth: '280px',
-    maxWidth: '320px'
+    maxWidth: '320px',
+    margin: '0 auto' // 中央寄せ
   };
 
   const statStyle: React.CSSProperties = {
@@ -61,19 +62,28 @@ export default function SakeCardComponent({
   return (
     <div style={cardStyle} onClick={onClick}>
       {/* ヘッダー */}
-      <div style={{ marginBottom: '1rem' }}>
+      <div style={{ marginBottom: '0.8rem' }}>
         <h3 style={{ 
-          fontSize: '1.2rem', 
+          fontSize: '1.1rem', 
           fontWeight: 'bold', 
-          margin: '0 0 0.5rem 0',
-          color: '#333'
+          margin: '0 0 0.3rem 0',
+          color: '#333',
+          lineHeight: '1.2'
         }}>
           {card.name}
         </h3>
         
-        <div style={{ fontSize: '0.85rem', color: '#444' }}>
+        <div style={{ 
+          fontSize: '0.8rem', 
+          color: '#555',
+          lineHeight: '1.3',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '0.3rem',
+          alignItems: 'center'
+        }}>
           {card.brewery && (
-            <div>
+            <>
               {onBreweryClick ? (
                 <span
                   onClick={(e) => {
@@ -92,24 +102,28 @@ export default function SakeCardComponent({
                   {card.brewery}
                 </span>
               ) : (
-                card.brewery
+                <span>{card.brewery}</span>
               )}
-            </div>
+              {card.area && <span style={{ color: '#999' }}>•</span>}
+            </>
           )}
           {card.area && (
-            <div>{card.area}</div>
+            <span>{card.area}</span>
           )}
           {card.rank && (
-            <div style={{ color: '#4CAF50', fontWeight: 'bold' }}>
-              ランキング: {card.rank}位
-            </div>
+            <>
+              <span style={{ color: '#999' }}>•</span>
+              <span style={{ color: '#4CAF50', fontWeight: 'bold' }}>
+                {card.rank}位
+              </span>
+            </>
           )}
         </div>
       </div>
 
       {/* フレーバータグ */}
       {card.tags.length > 0 && (
-        <div style={{ marginBottom: '1rem' }}>
+        <div style={{ marginBottom: '0.8rem' }}>
           <div style={{ 
             display: 'flex', 
             flexWrap: 'wrap', 
@@ -119,12 +133,13 @@ export default function SakeCardComponent({
               <span
                 key={index}
                 style={{
-                  fontSize: '0.7rem',
+                  fontSize: '0.65rem',
                   backgroundColor: '#e3f2fd',
                   color: '#1976d2',
-                  padding: '0.2rem 0.4rem',
-                  borderRadius: '4px',
-                  border: '1px solid #bbdefb'
+                  padding: '0.15rem 0.35rem',
+                  borderRadius: '3px',
+                  border: '1px solid #bbdefb',
+                  lineHeight: '1.2'
                 }}
               >
                 {tag}
@@ -136,11 +151,11 @@ export default function SakeCardComponent({
 
       {/* バトルステータス */}
       {showStats && (
-        <div style={{ borderTop: '1px solid #eee', paddingTop: '1rem' }}>
+        <div style={{ borderTop: '1px solid #eee', paddingTop: '0.8rem' }}>
           <h4 style={{ 
-            fontSize: '0.9rem', 
+            fontSize: '0.85rem', 
             fontWeight: 'bold', 
-            marginBottom: '0.5rem',
+            marginBottom: '0.4rem',
             color: '#333'
           }}>
             バトルステータス

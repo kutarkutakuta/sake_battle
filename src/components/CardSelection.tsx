@@ -19,6 +19,17 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSearching, setIsSearching] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   useEffect(() => {
     loadCards();
@@ -151,18 +162,28 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
   }
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
-      {/* ヘッダー */}
+    <div style={{ 
+      padding: isMobile ? '1rem' : '2rem', 
+      maxWidth: '1200px', 
+      margin: '0 auto',
+      boxSizing: 'border-box'
+    }}>
+      <style>{`
+        @media (max-width: 768px) {
+          .back-button {
+            font-size: 0.8rem !important;
+            padding: 0.4rem 0.8rem !important;
+          }
+        }
+      `}</style>
+      {/* 戻るボタン */}
       <div style={{ 
         display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center', 
-        marginBottom: '2rem' 
+        justifyContent: 'flex-start', 
+        marginBottom: '1rem' 
       }}>
-        <h2 style={{ fontSize: '2rem', fontWeight: 'bold' }}>
-          {title || '🍶 あなたの日本酒を選んでください'}
-        </h2>
         <button
+          className="back-button"
           onClick={onBack}
           style={{
             padding: '0.5rem 1rem',
@@ -170,37 +191,58 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
             color: 'var(--foreground)',
             border: '2px solid var(--foreground)',
             borderRadius: '4px',
-            cursor: 'pointer'
+            cursor: 'pointer',
+            fontSize: '0.9rem'
           }}
         >
-          戻る
+          ← 戻る
         </button>
+      </div>
+      
+      {/* ヘッダー */}
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        marginBottom: isMobile ? '1rem' : '2rem',
+        textAlign: 'center'
+      }}>
+        <h2 style={{ 
+          fontSize: isMobile ? '1.3rem' : '2rem', 
+          fontWeight: 'bold',
+          margin: 0,
+          lineHeight: '1.2'
+        }}>
+          {title || '🍶 あなたの日本酒を選んでください'}
+        </h2>
       </div>
 
       {/* 検索ボックス */}
-      <div style={{ marginBottom: '2rem' }}>
+      <div style={{ marginBottom: isMobile ? '1rem' : '2rem' }}>
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '1rem',
+          gap: isMobile ? '0.3rem' : '0.5rem',
           backgroundColor: '#f9f9f9',
-          padding: '1rem',
+          padding: isMobile ? '0.8rem' : '1rem',
           borderRadius: '8px',
-          border: '1px solid #ddd'
+          border: '1px solid #ddd',
+          flexDirection: 'row'
         }}>
           <label style={{ 
-            fontSize: '1rem', 
+            fontSize: isMobile ? '0.9rem' : '1rem', 
             fontWeight: 'bold',
             color: '#333',
-            minWidth: '60px'
+            minWidth: 'auto',
+            flexShrink: 0
           }}>
-            🔍 検索:
+            🔍
           </label>
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="日本酒名、蔵元、地域、タグで検索"
+            placeholder="銘柄、蔵元、地域、タグで検索"
             style={{
               flex: 1,
               padding: '0.5rem',
@@ -251,9 +293,10 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
       {/* カード一覧 */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-        gap: '1.5rem',
-        marginBottom: '2rem'
+        gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(300px, 1fr))',
+        gap: isMobile ? '1rem' : '1.5rem',
+        marginBottom: isMobile ? '1rem' : '2rem',
+        justifyItems: 'center'
       }}>
         {filteredCards.length > 0 ? (
           filteredCards.map((card) => (

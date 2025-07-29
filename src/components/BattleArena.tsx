@@ -92,7 +92,10 @@ export default function BattleArena({
   const [turnCount, setTurnCount] = useState(1);
   const [playerSpecialGauge, setPlayerSpecialGauge] = useState(0); // 必殺技ゲージ（0-100）
   const [opponentSpecialGauge, setOpponentSpecialGauge] = useState(0); // 必殺技ゲージ（0-100）
+  const [overlayMessage, setOverlayMessage] = useState<string | null>(null); // オーバーレイメッセージ
+  const [overlayMessageType, setOverlayMessageType] = useState<'normal' | 'damage' | 'special' | 'healing'>('normal'); // メッセージタイプ
   const battleLogRef = useRef<HTMLDivElement>(null);
+  const overlayTimerRef = useRef<NodeJS.Timeout | null>(null); // タイマーIDをuseRefで管理
 
   const calculateDamage = (attacker: SakeCard, defender: SakeCard, isSpecialMove: boolean = false): { damage: number; isSpecial: boolean; evaded: boolean } => {
     const attackerBonus = getFlavorBonus(attacker);
@@ -122,6 +125,28 @@ export default function BattleArena({
     const damage = Math.max(1, Math.round(baseDamage - (enhancedDefense * 0.3))); // 防御効果を下げる（0.4→0.3）
     
     return { damage, isSpecial: isSpecialAttack, evaded: false };
+  };
+
+  // オーバーレイメッセージを表示する関数
+  const showOverlayMessage = (message: string, type: 'normal' | 'damage' | 'special' | 'healing' = 'normal', isPlayer: boolean = true) => {
+    // 既存のタイマーがあればクリア
+    if (overlayTimerRef.current) {
+      clearTimeout(overlayTimerRef.current);
+      overlayTimerRef.current = null;
+    }
+    
+    // デバッグ用ログ
+    console.log(`オーバーレイメッセージ表示: "${message}" (${type}-${isPlayer ? 'player' : 'opponent'})`);
+    
+    setOverlayMessage(message);
+    setOverlayMessageType(`${type}-${isPlayer ? 'player' : 'opponent'}` as any);
+    
+    // 5秒後にメッセージを非表示
+    overlayTimerRef.current = setTimeout(() => {
+      console.log(`オーバーレイメッセージ非表示: "${message}"`);
+      setOverlayMessage(null);
+      overlayTimerRef.current = null;
+    }, 5000);
   };
 
   const getAttackSkillName = (card: SakeCard): string => {
@@ -292,6 +317,8 @@ export default function BattleArena({
         const newPlayerHp = Math.max(0, prev.playerHp - attackResult.damage);
         const logMessage = `🔥🔥🔥 ${opponentCard.name}の奥義《${skillName}》炸裂！！！ ${attackResult.damage}ダメージ！🔥🔥🔥`;
         
+        setTimeout(() => showOverlayMessage(`🔥🔥🔥 ${opponentCard.name}の奥義《${skillName}》炸裂！！！ ${attackResult.damage}ダメージ！🔥🔥🔥`, 'special', false), 100);
+        
         return {
           ...prev,
           playerHp: newPlayerHp,
@@ -313,6 +340,8 @@ export default function BattleArena({
         const opponentMaxHp = Math.round(opponentCard.hp * (1.0 + opponentBonus.hpBonus)); // 基本HPを等倍に
         const newOpponentHp = Math.min(opponentMaxHp, prev.opponentHp + healAmount);
         const actualHeal = newOpponentHp - prev.opponentHp;
+        
+        setTimeout(() => showOverlayMessage(`${opponentCard.name}の${healSkillName}！ ${actualHeal}HP回復！`, 'healing', false), 100);
         
         return {
           ...prev,
@@ -342,11 +371,14 @@ export default function BattleArena({
         if (attackResult.damage > 0) {
           if (attackResult.isSpecial) {
             logMessage = `💥💥 ${opponentCard.name}の必殺技《${skillName}》発動！！ ${attackResult.damage}ダメージ！💥💥`;
+            setTimeout(() => showOverlayMessage(`💥💥 ${opponentCard.name}の必殺技《${skillName}》発動！！ ${attackResult.damage}ダメージ！💥💥`, 'special', false), 100);
           } else {
             logMessage = `${opponentCard.name}の${skillName}！ ${attackResult.damage}ダメージ！`;
+            setTimeout(() => showOverlayMessage(`${opponentCard.name}の${skillName}！ ${attackResult.damage}ダメージ！`, 'damage', false), 100);
           }
         } else {
           logMessage = `${opponentCard.name}の${skillName}！ ${playerCard.name}が回避した！`;
+          setTimeout(() => showOverlayMessage(`${opponentCard.name}の${skillName}！ ${playerCard.name}が回避した！`, 'normal', false), 100);
         }
         
         return {
@@ -389,6 +421,16 @@ export default function BattleArena({
     }
   }, [battleState.playerHp, battleState.opponentHp]);
 
+  // オーバーレイタイマーのクリーンアップ
+  useEffect(() => {
+    return () => {
+      if (overlayTimerRef.current) {
+        clearTimeout(overlayTimerRef.current);
+        overlayTimerRef.current = null;
+      }
+    };
+  }, []);
+
   // バトルログの自動スクロール
   useEffect(() => {
     if (battleLogRef.current) {
@@ -419,11 +461,14 @@ export default function BattleArena({
       if (attackResult.damage > 0) {
         if (attackResult.isSpecial) {
           logMessage = `⚡⚡ ${playerCard.name}の必殺技《${skillName}》発動！！ ${attackResult.damage}ダメージ！⚡⚡`;
+          setTimeout(() => showOverlayMessage(`⚡⚡ ${playerCard.name}の必殺技《${skillName}》！ ${attackResult.damage}ダメージ！⚡⚡`, 'special', true), 100);
         } else {
           logMessage = `${playerCard.name}の${skillName}！ ${attackResult.damage}ダメージ！`;
+          setTimeout(() => showOverlayMessage(`${playerCard.name}の${skillName}！ ${attackResult.damage}ダメージ！`, 'damage', true), 100);
         }
       } else {
         logMessage = `${playerCard.name}の${skillName}！ ${opponentCard.name}が回避した！`;
+        setTimeout(() => showOverlayMessage(`${playerCard.name}の${skillName}！ ${opponentCard.name}が回避した！`, 'normal', true), 100);
       }
       
       return {
@@ -450,6 +495,8 @@ export default function BattleArena({
     setBattleState(prev => {
       const newOpponentHp = Math.max(0, prev.opponentHp - attackResult.damage);
       const logMessage = `🔥🔥🔥 ${playerCard.name}の奥義《${skillName}》炸裂！！！ ${attackResult.damage}ダメージ！🔥🔥🔥`;
+      
+      setTimeout(() => showOverlayMessage(`🔥🔥🔥 ${playerCard.name}の奥義《${skillName}》炸裂！！！ ${attackResult.damage}ダメージ！🔥🔥🔥`, 'special', true), 100);
 
       return {
         ...prev,
@@ -480,6 +527,8 @@ export default function BattleArena({
       const newPlayerHp = Math.min(playerMaxHp, prev.playerHp + healAmount);
       const actualHeal = newPlayerHp - prev.playerHp;
       
+      setTimeout(() => showOverlayMessage(`${playerCard.name}の${healSkillName}！ ${actualHeal}HP回復！`, 'healing', true), 100);
+      
       return {
         ...prev,
         playerHp: newPlayerHp,
@@ -503,25 +552,279 @@ export default function BattleArena({
   };
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
+    <div style={{ 
+      padding: '1rem', 
+      maxWidth: '1200px', 
+      margin: '0 auto',
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column'
+    }}>
       <style>{`
         @keyframes pulse {
           0% { box-shadow: 0 0 15px #FFD700; }
           50% { box-shadow: 0 0 25px #FFD700, 0 0 35px #FF6347; }
           100% { box-shadow: 0 0 15px #FFD700; }
         }
+        
+        @keyframes overlayFadeIn {
+          0% { 
+            opacity: 0; 
+            transform: translate(-50%, -50%) translateY(-30px) scale(0.8);
+          }
+          30% { 
+            opacity: 1; 
+            transform: translate(-50%, -50%) translateY(0) scale(1.1);
+          }
+          100% { 
+            opacity: 1; 
+            transform: translate(-50%, -50%) translateY(0) scale(1);
+          }
+        }
+        
+        @keyframes overlayFadeOut {
+          0% { 
+            opacity: 1; 
+            transform: translate(-50%, -50%) translateY(0) scale(1);
+          }
+          100% { 
+            opacity: 0; 
+            transform: translate(-50%, -50%) translateY(-10px) scale(0.95);
+          }
+        }
+        
+        .overlay-message {
+          position: fixed;
+          top: 40%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          z-index: 1000;
+          background: rgba(0, 0, 0, 0.9);
+          color: white;
+          padding: 1rem 2rem;
+          border-radius: 12px;
+          font-size: 1.2rem;
+          font-weight: bold;
+          text-align: center;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+          border: 2px solid;
+          animation: overlayFadeIn 0.7s ease-out;
+          max-width: 80vw;
+          word-wrap: break-word;
+          min-width: 200px;
+        }
+        
+        @media (max-width: 768px) {
+          .overlay-message {
+            top: 35% !important;
+            font-size: 1rem !important;
+            padding: 0.8rem 1.5rem !important;
+            max-width: 90vw !important;
+          }
+          .overlay-message[class*="-player"] {
+            top: 30% !important;
+          }
+          .overlay-message[class*="-opponent"] {
+            top: 40% !important;
+          }
+        }
+        
+        /* デスクトップでの位置調整 */
+        .overlay-message[class*="-player"] {
+          top: 35%;
+        }
+        .overlay-message[class*="-opponent"] {
+          top: 45%;
+        }
+        
+        .overlay-message.damage {
+          border-color: #f44336;
+          background: linear-gradient(135deg, rgba(244, 67, 54, 0.9), rgba(139, 0, 0, 0.9));
+        }
+        
+        .overlay-message.damage-player {
+          border-color: #4CAF50;
+          background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(27, 94, 32, 0.9));
+          border-left: 6px solid #2E7D32;
+        }
+        
+        .overlay-message.damage-opponent {
+          border-color: #f44336;
+          background: linear-gradient(135deg, rgba(244, 67, 54, 0.9), rgba(139, 0, 0, 0.9));
+          border-right: 6px solid #C62828;
+        }
+        
+        .overlay-message.special {
+          border-color: #FFD700;
+          background: linear-gradient(135deg, rgba(255, 215, 0, 0.9), rgba(255, 140, 0, 0.9));
+          color: #000;
+          text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+          animation: overlayFadeIn 0.7s ease-out, pulse 1.5s infinite;
+        }
+        
+        .overlay-message.special-player {
+          border-color: #4CAF50;
+          background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(255, 215, 0, 0.9));
+          color: #000;
+          text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+          animation: overlayFadeIn 0.7s ease-out, pulse 1.5s infinite;
+          border-left: 6px solid #2E7D32;
+          box-shadow: 0 0 20px rgba(76, 175, 80, 0.6);
+        }
+        
+        .overlay-message.special-opponent {
+          border-color: #f44336;
+          background: linear-gradient(135deg, rgba(244, 67, 54, 0.9), rgba(255, 140, 0, 0.9));
+          color: #fff;
+          text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+          animation: overlayFadeIn 0.7s ease-out, pulse 1.5s infinite;
+          border-right: 6px solid #C62828;
+          box-shadow: 0 0 20px rgba(244, 67, 54, 0.6);
+        }
+        
+        .overlay-message.healing {
+          border-color: #4CAF50;
+          background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(27, 94, 32, 0.9));
+        }
+        
+        .overlay-message.healing-player {
+          border-color: #4CAF50;
+          background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(27, 94, 32, 0.9));
+          border-left: 6px solid #2E7D32;
+          box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+        }
+        
+        .overlay-message.healing-opponent {
+          border-color: #8BC34A;
+          background: linear-gradient(135deg, rgba(139, 195, 74, 0.9), rgba(51, 105, 30, 0.9));
+          border-right: 6px solid #689F38;
+          box-shadow: 0 0 15px rgba(139, 195, 74, 0.5);
+        }
+        
+        .overlay-message.normal {
+          border-color: #2196F3;
+          background: linear-gradient(135deg, rgba(33, 150, 243, 0.9), rgba(13, 71, 161, 0.9));
+        }
+        
+        .overlay-message.normal-player {
+          border-color: #2196F3;
+          background: linear-gradient(135deg, rgba(33, 150, 243, 0.9), rgba(13, 71, 161, 0.9));
+          border-left: 6px solid #1976D2;
+        }
+        
+        .overlay-message.normal-opponent {
+          border-color: #FF9800;
+          background: linear-gradient(135deg, rgba(255, 152, 0, 0.9), rgba(230, 81, 0, 0.9));
+          border-right: 6px solid #F57C00;
+        }
+        
+        @media (max-width: 768px) {
+          .battle-container {
+            padding: 0.5rem !important;
+          }
+          .back-button {
+            font-size: 0.8rem !important;
+            padding: 0.4rem 0.8rem !important;
+          }
+          .battle-header h2 {
+            font-size: 1.3rem !important;
+            margin: 0.5rem 0 !important;
+          }
+          .battle-controls-top {
+            margin-bottom: 0.8rem !important;
+            min-height: 80px !important;
+          }
+          .battle-controls-top > div {
+            padding: 0.8rem !important;
+            max-width: 100% !important;
+            min-height: 60px !important;
+          }
+          .battle-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 1rem !important;
+            margin-bottom: 1rem !important;
+            justify-items: center !important;
+          }
+          .control-buttons {
+            gap: 0.4rem !important;
+          }
+          .control-buttons button {
+            min-width: 70px !important;
+            font-size: 0.85rem !important;
+            padding: 0.6rem 0.8rem !important;
+            flex: 1 1 auto !important;
+          }
+          .hp-bar {
+            height: 14px !important;
+          }
+          .gauge-bar {
+            height: 10px !important;
+          }
+          .battle-log {
+            max-height: 180px !important;
+            padding: 0.8rem !important;
+            flex: 1;
+            margin-top: 0.5rem !important;
+          }
+          .battle-log h4 {
+            font-size: 0.95rem !important;
+            margin: 0 0 0.5rem 0 !important;
+            padding-bottom: 0.3rem !important;
+          }
+          .battle-log p {
+            font-size: 0.8rem !important;
+            margin: 0.2rem 0 !important;
+            padding: 0.2rem 0.4rem !important;
+          }
+          .card-section {
+            margin-bottom: 0.5rem !important;
+          }
+          .card-section h3 {
+            font-size: 1rem !important;
+            margin-bottom: 0.6rem !important;
+          }
+          .card-section > div:last-child {
+            transform: scale(0.85) !important;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          .battle-grid {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 1rem !important;
+            align-items: center !important;
+            justify-content: center !important;
+          }
+          .card-section {
+            width: 100% !important;
+            max-width: 400px !important;
+            align-items: center !important;
+          }
+          .card-section > div:last-child {
+            transform: scale(0.9) !important;
+          }
+        }
+        
+        @media (max-width: 400px) {
+          .control-buttons {
+            flex-direction: column !important;
+            gap: 0.5rem !important;
+          }
+          .control-buttons button {
+            min-width: auto !important;
+            flex: none !important;
+          }
+        }
       `}</style>
-      {/* ヘッダー */}
+      {/* 戻るボタン */}
       <div style={{ 
         display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center', 
-        marginBottom: '2rem' 
+        justifyContent: 'flex-start', 
+        marginBottom: '0.5rem' 
       }}>
-        <h2 style={{ fontSize: '2rem', fontWeight: 'bold' }}>
-          ⚔️ 日本酒バトル
-        </h2>
         <button
+          className="back-button"
           onClick={onBack}
           style={{
             padding: '0.5rem 1rem',
@@ -529,28 +832,156 @@ export default function BattleArena({
             color: 'var(--foreground)',
             border: '2px solid var(--foreground)',
             borderRadius: '4px',
-            cursor: 'pointer'
+            cursor: 'pointer',
+            fontSize: '0.9rem'
           }}
         >
-          戻る
+          ← 戻る
         </button>
       </div>
+      
+      {/* ヘッダー */}
+      <div className="battle-header" style={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        marginBottom: '1rem' 
+      }}>
+        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', margin: 0 }}>
+          ⚔️ 日本酒バトル
+        </h2>
+      </div>
 
-      {/* バトルフィールド */}
-      <div style={{
+      {/* コントロールエリア（上部に移動） */}
+      <div className="battle-controls-top" style={{ 
+        textAlign: 'center',
+        marginBottom: '1rem'
+      }}>
+        <div style={{
+          padding: '1rem',
+          backgroundColor: '#f5f5f5',
+          borderRadius: '8px',
+          marginBottom: '0.5rem',
+          maxWidth: '500px',
+          margin: '0 auto 0.5rem',
+          minHeight: '120px'
+        }}>
+          <h4 style={{ 
+            margin: '0 0 0.4rem 0',
+            color: '#333',
+            fontWeight: 'bold',
+            fontSize: '1.1rem'
+          }}>
+            {battleState.isGameOver 
+              ? '🏆 バトル終了' 
+              : battleState.turn === 'player' 
+                ? '🎯 あなたのターン' 
+                : '⏳ 相手のターン'
+            }
+          </h4>
+          
+          <p style={{
+            margin: '0 0 0.8rem 0',
+            color: '#666',
+            fontSize: '0.9rem',
+            fontWeight: 'bold'
+          }}>
+            ターン {turnCount}
+          </p>
+          
+          {!battleState.isGameOver && battleState.turn === 'player' && (
+            <div className="control-buttons" style={{ 
+              display: 'flex', 
+              justifyContent: 'center',
+              gap: '0.6rem',
+              flexWrap: 'wrap'
+            }}>
+              <button
+                onClick={playerAttack}
+                disabled={isAnimating}
+                style={{
+                  padding: '0.75rem 1rem',
+                  backgroundColor: isAnimating ? '#ccc' : '#f44336',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: isAnimating ? 'not-allowed' : 'pointer',
+                  fontSize: '0.95rem',
+                  fontWeight: 'bold',
+                  minWidth: '85px',
+                  flex: '1 1 auto'
+                }}
+              >
+                ⚔️ 攻撃
+              </button>
+              <button
+                onClick={playerUltimateAttack}
+                disabled={isAnimating || playerSpecialGauge < 100}
+                style={{
+                  padding: '0.75rem 1rem',
+                  backgroundColor: isAnimating || playerSpecialGauge < 100 ? '#666' : '#FF6347',
+                  color: 'white',
+                  border: playerSpecialGauge >= 100 ? '2px solid #FFD700' : 'none',
+                  borderRadius: '4px',
+                  cursor: isAnimating || playerSpecialGauge < 100 ? 'not-allowed' : 'pointer',
+                  fontSize: '0.95rem',
+                  fontWeight: 'bold',
+                  boxShadow: playerSpecialGauge >= 100 ? '0 0 15px #FFD700' : 'none',
+                  animation: playerSpecialGauge >= 100 ? 'pulse 1.5s infinite' : 'none',
+                  minWidth: '85px',
+                  flex: '1 1 auto'
+                }}
+              >
+                🔥 奥義
+              </button>
+              <button
+                onClick={playerHeal}
+                disabled={isAnimating}
+                style={{
+                  padding: '0.75rem 1rem',
+                  backgroundColor: isAnimating ? '#ccc' : '#4CAF50',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: isAnimating ? 'not-allowed' : 'pointer',
+                  fontSize: '0.95rem',
+                  fontWeight: 'bold',
+                  minWidth: '85px',
+                  flex: '1 1 auto'
+                }}
+              >
+                💚 回復
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* バトルフィールド（プレイヤーと相手を横並び） */}
+      <div className="battle-grid" style={{
         display: 'grid',
-        gridTemplateColumns: '1fr 300px 1fr',
+        gridTemplateColumns: '1fr 1fr',
         gap: '2rem',
         alignItems: 'start',
-        marginBottom: '2rem'
+        marginBottom: '1rem',
+        flex: '0 0 auto'
       }}>
         {/* プレイヤーカード */}
-        <div style={{ textAlign: 'center' }}>
-          <h3 style={{ marginBottom: '1rem', color: '#4CAF50' }}>あなたの酒</h3>
-          <div style={{ marginBottom: '1rem' }}>
-            <div style={{
+        <div className="player-section card-section" style={{ 
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center'
+        }}>
+          <h3 style={{ marginBottom: '0.8rem', color: '#4CAF50', fontSize: '1.1rem' }}>あなたの酒</h3>
+          <div style={{ 
+            marginBottom: '0.8rem',
+            width: '100%',
+            maxWidth: '280px'
+          }}>
+            <div className="hp-bar" style={{
               width: '100%',
-              height: '20px',
+              height: '18px',
               backgroundColor: '#e0e0e0',
               borderRadius: '10px',
               overflow: 'hidden',
@@ -563,15 +994,15 @@ export default function BattleArena({
                 transition: 'width 0.5s ease'
               }}></div>
             </div>
-            <p style={{ margin: '0.5rem 0', fontWeight: 'bold' }}>
+            <p style={{ margin: '0.4rem 0', fontWeight: 'bold', fontSize: '0.9rem' }}>
               HP: {battleState.playerHp} / {playerMaxHp}
             </p>
             
             {/* 必殺技ゲージ */}
-            <div style={{ marginTop: '0.5rem' }}>
-              <div style={{
+            <div style={{ marginTop: '0.4rem' }}>
+              <div className="gauge-bar" style={{
                 width: '100%',
-                height: '15px',
+                height: '12px',
                 backgroundColor: '#333',
                 borderRadius: '8px',
                 overflow: 'hidden',
@@ -589,8 +1020,8 @@ export default function BattleArena({
                 }}></div>
               </div>
               <p style={{ 
-                margin: '0.25rem 0', 
-                fontSize: '0.8rem', 
+                margin: '0.2rem 0', 
+                fontSize: '0.75rem', 
                 fontWeight: 'bold',
                 color: playerSpecialGauge >= 100 ? '#FFD700' : '#666'
               }}>
@@ -598,104 +1029,31 @@ export default function BattleArena({
               </p>
             </div>
           </div>
-          <SakeCardComponent card={playerCard} showStats={false} />
-        </div>
-
-        {/* 中央コントロール */}
-        <div style={{ textAlign: 'center' }}>
-          <div style={{
-            padding: '1rem',
-            backgroundColor: '#f5f5f5',
-            borderRadius: '8px',
-            marginBottom: '1rem'
+          <div style={{ 
+            transform: 'scale(0.85)',
+            display: 'flex',
+            justifyContent: 'center'
           }}>
-            <h4 style={{ 
-              margin: '0 0 0.5rem 0',
-              color: '#333',
-              fontWeight: 'bold',
-              fontSize: '1.1rem'
-            }}>
-              {battleState.isGameOver 
-                ? '🏆 バトル終了' 
-                : battleState.turn === 'player' 
-                  ? '🎯 あなたのターン' 
-                  : '⏳ 相手のターン'
-              }
-            </h4>
-            
-            <p style={{
-              margin: '0 0 1rem 0',
-              color: '#666',
-              fontSize: '0.9rem',
-              fontWeight: 'bold'
-            }}>
-              ターン {turnCount}
-            </p>
-            
-            {!battleState.isGameOver && battleState.turn === 'player' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <button
-                  onClick={playerAttack}
-                  disabled={isAnimating}
-                  style={{
-                    padding: '0.75rem 1rem',
-                    backgroundColor: isAnimating ? '#ccc' : '#f44336',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: isAnimating ? 'not-allowed' : 'pointer',
-                    fontSize: '1rem',
-                    fontWeight: 'bold'
-                  }}
-                >
-                  ⚔️ 攻撃
-                </button>
-                <button
-                  onClick={playerUltimateAttack}
-                  disabled={isAnimating || playerSpecialGauge < 100}
-                  style={{
-                    padding: '0.75rem 1rem',
-                    backgroundColor: isAnimating || playerSpecialGauge < 100 ? '#666' : '#FF6347',
-                    color: 'white',
-                    border: playerSpecialGauge >= 100 ? '2px solid #FFD700' : 'none',
-                    borderRadius: '4px',
-                    cursor: isAnimating || playerSpecialGauge < 100 ? 'not-allowed' : 'pointer',
-                    fontSize: '1rem',
-                    fontWeight: 'bold',
-                    boxShadow: playerSpecialGauge >= 100 ? '0 0 15px #FFD700' : 'none',
-                    animation: playerSpecialGauge >= 100 ? 'pulse 1.5s infinite' : 'none'
-                  }}
-                >
-                  🔥 奥義
-                </button>
-                <button
-                  onClick={playerHeal}
-                  disabled={isAnimating}
-                  style={{
-                    padding: '0.75rem 1rem',
-                    backgroundColor: isAnimating ? '#ccc' : '#4CAF50',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: isAnimating ? 'not-allowed' : 'pointer',
-                    fontSize: '1rem',
-                    fontWeight: 'bold'
-                  }}
-                >
-                  💚 回復
-                </button>
-              </div>
-            )}
+            <SakeCardComponent card={playerCard} showStats={false} />
           </div>
         </div>
 
         {/* 相手カード */}
-        <div style={{ textAlign: 'center' }}>
-          <h3 style={{ marginBottom: '1rem', color: '#f44336' }}>相手の酒</h3>
-          <div style={{ marginBottom: '1rem' }}>
+        <div className="opponent-section card-section" style={{ 
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center'
+        }}>
+          <h3 style={{ marginBottom: '0.8rem', color: '#f44336', fontSize: '1.1rem' }}>相手の酒</h3>
+          <div style={{ 
+            marginBottom: '0.8rem',
+            width: '100%',
+            maxWidth: '280px'
+          }}>
             <div style={{
               width: '100%',
-              height: '20px',
+              height: '18px',
               backgroundColor: '#e0e0e0',
               borderRadius: '10px',
               overflow: 'hidden',
@@ -708,15 +1066,15 @@ export default function BattleArena({
                 transition: 'width 0.5s ease'
               }}></div>
             </div>
-            <p style={{ margin: '0.5rem 0', fontWeight: 'bold' }}>
+            <p style={{ margin: '0.4rem 0', fontWeight: 'bold', fontSize: '0.9rem' }}>
               HP: {battleState.opponentHp} / {opponentMaxHp}
             </p>
             
             {/* 相手の必殺技ゲージ */}
-            <div style={{ marginTop: '0.5rem' }}>
+            <div style={{ marginTop: '0.4rem' }}>
               <div style={{
                 width: '100%',
-                height: '15px',
+                height: '12px',
                 backgroundColor: '#333',
                 borderRadius: '8px',
                 overflow: 'hidden',
@@ -734,8 +1092,8 @@ export default function BattleArena({
                 }}></div>
               </div>
               <p style={{ 
-                margin: '0.25rem 0', 
-                fontSize: '0.8rem', 
+                margin: '0.2rem 0', 
+                fontSize: '0.75rem', 
                 fontWeight: 'bold',
                 color: opponentSpecialGauge >= 100 ? '#FF4500' : '#666'
               }}>
@@ -743,51 +1101,68 @@ export default function BattleArena({
               </p>
             </div>
           </div>
-          <SakeCardComponent card={opponentCard} showStats={false} />
+          <div style={{ 
+            transform: 'scale(0.85)',
+            display: 'flex',
+            justifyContent: 'center'
+          }}>
+            <SakeCardComponent card={opponentCard} showStats={false} />
+          </div>
         </div>
       </div>
 
       {/* バトルログ */}
       <div 
         ref={battleLogRef}
+        className="battle-log"
         style={{
           backgroundColor: '#f9f9f9',
           border: '1px solid #ddd',
           borderRadius: '8px',
           padding: '1rem',
-          maxHeight: '250px',
+          maxHeight: '220px',
+          minHeight: '150px',
           overflowY: 'auto',
-          scrollBehavior: 'smooth'
+          scrollBehavior: 'smooth',
+          flex: '1 1 auto'
         }}
       >
         <h4 style={{ 
-          margin: '0 0 1rem 0',
+          margin: '0 0 0.8rem 0',
           color: '#333',
           fontWeight: 'bold',
-          fontSize: '1.1rem',
+          fontSize: '1rem',
           position: 'sticky',
           top: '0',
           backgroundColor: '#f9f9f9',
-          paddingBottom: '0.5rem',
+          paddingBottom: '0.4rem',
           borderBottom: '1px solid #ddd'
         }}>📜 バトルログ</h4>
-        <div style={{ paddingTop: '0.5rem' }}>
+        <div style={{ paddingTop: '0.4rem' }}>
           {battleState.battleLog.map((log, index) => (
             <p key={index} style={{ 
-              margin: '0.25rem 0', 
-              fontSize: '0.9rem',
-              padding: '0.25rem 0.5rem',
+              margin: '0.2rem 0', 
+              fontSize: '0.85rem',
+              padding: '0.2rem 0.4rem',
               borderRadius: '4px',
               backgroundColor: index === battleState.battleLog.length - 1 ? '#e8f5e8' : 'transparent',
               color: index === battleState.battleLog.length - 1 ? '#2e7d32' : '#333',
               fontWeight: index === battleState.battleLog.length - 1 ? 'bold' : 'normal',
-              transition: 'all 0.3s ease'
+              transition: 'all 0.3s ease',
+              lineHeight: '1.3'
             }}>
               {log}
             </p>
           ))}
         </div>
       </div>
+      
+      {/* オーバーレイメッセージ */}
+      {overlayMessage && (
+        <div className={`overlay-message ${overlayMessageType}`}>
+          {overlayMessage}
+        </div>
+      )}
     </div>
   );
 }

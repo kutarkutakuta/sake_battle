@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SakeCard } from '@/types/sake';
 import CardSelection from '@/components/CardSelection';
 import BattleArena from '@/components/BattleArena';
@@ -22,6 +22,17 @@ export default function GameManager() {
   const [opponentCard, setOpponentCard] = useState<SakeCard | null>(null);
   const [gameResult, setGameResult] = useState<GameResult | null>(null);
   const [selectionStep, setSelectionStep] = useState<'player' | 'opponent'>('player');
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const startGame = () => {
     setGameState('cardSelection');
@@ -139,32 +150,37 @@ export default function GameManager() {
         alignItems: 'center',
         justifyItems: 'center',
         minHeight: '100vh',
-        padding: '2rem 1rem',
-        gap: '4rem'
+        padding: isMobile ? '1rem 0.5rem' : '2rem 1rem',
+        gap: isMobile ? '2rem' : '4rem',
+        boxSizing: 'border-box'
       }}>
         <main style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '2rem',
+          gap: isMobile ? '1.5rem' : '2rem',
           gridRowStart: 2,
           alignItems: 'center',
-          textAlign: 'center'
+          textAlign: 'center',
+          width: '100%',
+          maxWidth: '600px'
         }}>
           <h1 style={{
-            fontSize: '3rem',
+            fontSize: isMobile ? '2rem' : '3rem',
             fontWeight: 'bold',
             color: 'var(--foreground)',
-            marginBottom: '1rem'
+            marginBottom: isMobile ? '0.5rem' : '1rem',
+            lineHeight: '1.2'
           }}>
-            🍶 日本酒バトル <br/> ー Sake Battler ー
+            🍶 日本酒バトル {isMobile ? <br/> : null} ー Sake Battler ー
           </h1>
           
           <p style={{
-            fontSize: '1.2rem',
+            fontSize: isMobile ? '1rem' : '1.2rem',
             color: 'var(--foreground)',
             opacity: 0.8,
-            maxWidth: '600px',
-            lineHeight: '1.6'
+            maxWidth: '100%',
+            lineHeight: '1.6',
+            padding: isMobile ? '0 1rem' : '0'
           }}>
             日本酒のフレーバーチャートを使ったカードバトルゲーム
             <br />
@@ -173,9 +189,10 @@ export default function GameManager() {
 
           <div style={{
             display: 'flex',
-            gap: '1rem',
+            gap: isMobile ? '0.8rem' : '1rem',
             flexDirection: 'column',
-            alignItems: 'center'
+            alignItems: 'center',
+            width: '100%'
           }}>
             <button 
               onClick={startGame}
@@ -290,35 +307,13 @@ export default function GameManager() {
                 >
                   🎲 ランダム対戦
                 </button>
-                <button
-                  onClick={handleCancelSelection}
-                  style={{
-                    padding: '1rem 2rem',
-                    fontSize: '1.1rem',
-                    fontWeight: 'bold',
-                    backgroundColor: '#f44336',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    transition: 'background-color 0.3s'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#d32f2f';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '#f44336';
-                  }}
-                >
-                  キャンセル
-                </button>
               </div>
             </div>
           )}
 
           <CardSelection 
             onCardSelect={handleCardSelect}
-            onBack={resetGame}
+            onBack={selectionStep === 'opponent' ? handleCancelSelection : resetGame}
             excludeCardId={selectionStep === 'opponent' ? playerCard?.id : undefined}
             title={selectionStep === 'player' ? '🍶 あなたの日本酒カードを選んでください' : '🍶 対戦相手を選んでください'}
           />
@@ -348,7 +343,55 @@ export default function GameManager() {
         minHeight: '100vh',
         justifyContent: 'center'
       }}>
-        <div style={{
+        <style>{`
+          @media (max-width: 768px) {
+            .back-button {
+              font-size: 0.8rem !important;
+              padding: 0.4rem 0.8rem !important;
+            }
+            .result-container {
+              padding: 1rem !important;
+              margin: 0 1rem !important;
+            }
+            .result-title {
+              font-size: 2rem !important;
+            }
+            .result-buttons {
+              flex-direction: column !important;
+              gap: 0.8rem !important;
+            }
+            .result-buttons button {
+              width: 100% !important;
+              font-size: 1rem !important;
+              padding: 0.8rem 1rem !important;
+            }
+          }
+        `}</style>
+        {/* 戻るボタン */}
+        <div style={{ 
+          alignSelf: 'flex-start', 
+          marginBottom: '1rem',
+          width: '100%',
+          maxWidth: '600px'
+        }}>
+          <button
+            className="back-button"
+            onClick={handleCancelSelection}
+            style={{
+              padding: '0.5rem 1rem',
+              backgroundColor: 'transparent',
+              color: 'var(--foreground)',
+              border: '2px solid var(--foreground)',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontSize: '0.9rem'
+            }}
+          >
+            ← メニューに戻る
+          </button>
+        </div>
+        
+        <div className="result-container" style={{
           textAlign: 'center',
           maxWidth: '600px',
           padding: '2rem',
@@ -356,7 +399,7 @@ export default function GameManager() {
           borderRadius: '12px',
           border: `3px solid ${gameResult.winner === 'player' ? '#4CAF50' : '#f44336'}`
         }}>
-          <h2 style={{
+          <h2 className="result-title" style={{
             fontSize: '2.5rem',
             marginBottom: '1rem',
             color: gameResult.winner === 'player' ? '#4CAF50' : '#f44336'
@@ -419,7 +462,7 @@ export default function GameManager() {
             </div>
           </div>
 
-          <div style={{
+          <div className="result-buttons" style={{
             display: 'flex',
             gap: '1rem',
             justifyContent: 'center',
@@ -465,31 +508,6 @@ export default function GameManager() {
               }}
             >
               🐦 結果をXに投稿
-            </button>
-            
-            <button
-              onClick={resetGame}
-              style={{
-                padding: '1rem 2rem',
-                fontSize: '1.1rem',
-                fontWeight: 'bold',
-                backgroundColor: '#f5f5f5',
-                color: '#333',
-                border: '2px solid #ccc',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#e0e0e0';
-                e.currentTarget.style.borderColor = '#999';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#f5f5f5';
-                e.currentTarget.style.borderColor = '#ccc';
-              }}
-            >
-              メニューに戻る
             </button>
           </div>
         </div>
