@@ -239,7 +239,7 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
         <p style={{ 
           marginTop: '0.5rem', 
           fontSize: '0.9rem', 
-          color: '#555' 
+          color: '#ccc' 
         }}>
           {searchTerm ? 
             `「${searchTerm}」の検索結果: ${filteredCards.length}件` :

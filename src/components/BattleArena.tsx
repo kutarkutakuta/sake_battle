@@ -25,39 +25,39 @@ const getFlavorBonus = (card: SakeCard) => {
   };
 
   return {
-    // 攻撃力ボーナス（値を抑制）
+    // 攻撃力ボーナス
     attackBonus: 
-      flavorMultipliers.華やか * 0.15 + // 攻撃↑ 小 (0.3 → 0.15)
-      flavorMultipliers.芳醇 * 0.08 +   // 攻撃↑ 微 (0.15 → 0.08)
-      flavorMultipliers.ドライ * 0.15 + // 攻撃↑ 小 (0.3 → 0.15)
-      flavorMultipliers.軽快 * 0.08,    // 攻撃↑ 微 (0.15 → 0.08)
+      flavorMultipliers.華やか * 0.3 +  // 攻撃↑↑ 
+      flavorMultipliers.芳醇 * 0.15 +   // 攻撃↑
+      flavorMultipliers.ドライ * 0.15 + // 攻撃↑
+      flavorMultipliers.軽快 * 0.15,    // 攻撃↑
     
-    // 防御力ボーナス（値を抑制）
+    // 防御力ボーナス
     defenseBonus:
-      flavorMultipliers.芳醇 * 0.15 +   // 防御↑ 小 (0.3 → 0.15)
-      flavorMultipliers.重厚 * 0.25 +   // 防御↑ 中 (0.5 → 0.25)
-      flavorMultipliers.穏やか * 0.08 - // 防御↑ 微 (0.15 → 0.08)
-      flavorMultipliers.華やか * 0.05 - // 防御↓ 微 (0.1 → 0.05)
-      flavorMultipliers.ドライ * 0.05 - // 防御↓ 微 (0.1 → 0.05)
-      flavorMultipliers.軽快 * 0.1,     // 防御↓ 小 (0.2 → 0.1)
+      flavorMultipliers.芳醇 * 0.3 +    // 防御↑↑
+      flavorMultipliers.重厚 * 0.45 +   // 防御↑↑↑
+      flavorMultipliers.穏やか * 0.15 - // 防御↑
+      flavorMultipliers.華やか * 0.1 -  // 防御↓
+      flavorMultipliers.ドライ * 0.1 -  // 防御↓
+      flavorMultipliers.軽快 * 0.2,     // 防御↓↓
     
-    // HP ボーナス（値を抑制）
+    // HP ボーナス
     hpBonus:
-      flavorMultipliers.芳醇 * 0.12 +   // HP↑ 微 (0.25 → 0.12)
-      flavorMultipliers.重厚 * 0.25,    // HP↑ 小 (0.5 → 0.25)
+      flavorMultipliers.芳醇 * 0.2 +    // HP↑
+      flavorMultipliers.重厚 * 0.3,     // HP↑↑
     
-    // 回復力ボーナス（値を抑制）
+    // 回復力ボーナス
     healingBonus:
-      flavorMultipliers.穏やか * 0.4,   // HP回復↑ 小 (0.8 → 0.4)
+      flavorMultipliers.穏やか * 0.5,   // 回復↑
     
-    // 特殊技発動率（値を抑制）
+    // 特殊技発動率
     specialRate:
-      flavorMultipliers.華やか * 0.15 + // 特殊技発動率↑ 小 (0.3 → 0.15)
-      flavorMultipliers.ドライ * 0.2,   // 特殊技発動率↑ 中 (0.4 → 0.2)
+      flavorMultipliers.華やか * 0.15 + // 技発動率↑
+      flavorMultipliers.ドライ * 0.25,  // 技発動率↑↑
     
-    // 先制率ボーナス（値を抑制）
+    // 先制率ボーナス
     speedBonus:
-      flavorMultipliers.軽快 * 0.15     // 先制率↑ 小 (0.3 → 0.15)
+      flavorMultipliers.軽快 * 0.2      // 先制率↑
   };
 };
 
@@ -359,7 +359,7 @@ export default function BattleArena({
       setTurnCount(prev => prev + 1);
     }
     
-    setTimeout(() => setIsAnimating(false), 1000);
+    setTimeout(() => setIsAnimating(false), 600); // 1000ms → 600ms に短縮
   }, [battleState, isAnimating, opponentCard, playerCard, opponentSpecialGauge]);
 
   // オートバトル用のタイマー
@@ -367,7 +367,7 @@ export default function BattleArena({
     if (!battleState.isGameOver && battleState.turn === 'opponent' && !isAnimating) {
       const timer = setTimeout(() => {
         opponentTurn();
-      }, 2000);
+      }, 1200); // 2000ms → 1200ms に短縮
       return () => clearTimeout(timer);
     }
   }, [battleState.turn, battleState.isGameOver, isAnimating, opponentTurn]);
@@ -385,7 +385,7 @@ export default function BattleArena({
       
       setTimeout(() => {
         onBattleEnd(winner, turnCount, battleState.battleLog);
-      }, 3000);
+      }, 2000); // 3000ms → 2000ms に短縮
     }
   }, [battleState.playerHp, battleState.opponentHp]);
 
@@ -435,7 +435,7 @@ export default function BattleArena({
     });
     
     setTurnCount(prev => prev + 1);
-    setTimeout(() => setIsAnimating(false), 1000);
+    setTimeout(() => setIsAnimating(false), 600); // 1000ms → 600ms に短縮
   };
 
   const playerUltimateAttack = () => {
@@ -460,7 +460,7 @@ export default function BattleArena({
     });
     
     setTurnCount(prev => prev + 1);
-    setTimeout(() => setIsAnimating(false), 1000);
+    setTimeout(() => setIsAnimating(false), 600); // 1000ms → 600ms に短縮
   };
 
   const playerHeal = () => {
@@ -489,7 +489,7 @@ export default function BattleArena({
     });
     
     setTurnCount(prev => prev + 1);
-    setTimeout(() => setIsAnimating(false), 1000);
+    setTimeout(() => setIsAnimating(false), 600); // 1000ms → 600ms に短縮
   };
 
   const getHpPercentage = (current: number, max: number) => {

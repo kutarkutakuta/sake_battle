@@ -29,7 +29,7 @@ export default function GameManager() {
   };
 
   const showRules = () => {
-    alert(`🍶 Sake Battle ルール説明
+    alert(`🍶 日本酒バトル ー Sake Battler ー ルール説明
 
 1. あなたの日本酒カードを選択します
 2. ランダムで選ばれた相手と戦います
@@ -37,12 +37,12 @@ export default function GameManager() {
 4. HPが0になった方が負けです
 
 📊 ステータス説明:
-• 華やか → 攻撃力
-• 芳醇 → 防御力  
-• 重厚 → HP
-• 穏やか → 回復力
-• ドライ → 速度（先攻判定）
-• 軽快 → 回避率
+• 華やか	攻撃↑↑	防御↓	技発動率↑
+• 芳醇	攻撃↑	防御↑↑	HP↑
+• 重厚	防御↑↑↑	HP↑↑
+• 穏やか	防御↑	回復↑
+• ドライ	攻撃↑	防御↓	技発動率↑↑
+• 軽快 	攻撃↑	防御↓↓	先制率↑
 
 戦略的にカードを選んでバトルを楽しもう！`);
   };
@@ -156,7 +156,7 @@ export default function GameManager() {
             color: 'var(--foreground)',
             marginBottom: '1rem'
           }}>
-            🍶 Sake Battle
+            🍶 日本酒バトル <br/> ー Sake Battler ー
           </h1>
           
           <p style={{

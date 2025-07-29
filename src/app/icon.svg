@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- 背景 -->
+  <rect width="32" height="32" fill="#1a365d" rx="4"/>
+  
+  <!-- 徳利の影 -->
+  <ellipse cx="17" cy="26" rx="6" ry="2" fill="#0f2b3c" opacity="0.3"/>
+  
+  <!-- 徳利の本体 -->
+  <ellipse cx="16" cy="23" rx="5.5" ry="6" fill="#f7f3e9" stroke="#8b7355" stroke-width="0.8"/>
+  
+  <!-- 徳利の首 -->
+  <rect x="14.5" y="15" width="3" height="8" fill="#f7f3e9" stroke="#8b7355" stroke-width="0.8"/>
+  
+  <!-- 徳利の口 -->
+  <ellipse cx="16" cy="15" rx="2" ry="0.8" fill="#f7f3e9" stroke="#8b7355" stroke-width="0.8"/>
+  
+  <!-- 注ぎ口 -->
+  <path d="M17.5 16 Q19 15.5 19 13.5 Q18.2 12.8 17.3 13.3" fill="#f7f3e9" stroke="#8b7355" stroke-width="0.6"/>
+  
+  <!-- ハイライト -->
+  <ellipse cx="14.5" cy="21" rx="1.2" ry="1.8" fill="#ffffff" opacity="0.4"/>
+  
+  <!-- 日本酒の泡 -->
+  <circle cx="15.5" cy="17" r="0.3" fill="#ffffff" opacity="0.6"/>
+  <circle cx="16.5" cy="18.5" r="0.2" fill="#ffffff" opacity="0.5"/>
+</svg>
