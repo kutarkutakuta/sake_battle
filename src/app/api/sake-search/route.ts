@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { SakeCard } from '@/types/sake';
 
 interface SakeArea {
   id: number;

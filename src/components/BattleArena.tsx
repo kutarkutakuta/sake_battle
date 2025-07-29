@@ -93,7 +93,7 @@ export default function BattleArena({
   const [playerSpecialGauge, setPlayerSpecialGauge] = useState(0); // 必殺技ゲージ（0-100）
   const [opponentSpecialGauge, setOpponentSpecialGauge] = useState(0); // 必殺技ゲージ（0-100）
   const [overlayMessage, setOverlayMessage] = useState<string | null>(null); // オーバーレイメッセージ
-  const [overlayMessageType, setOverlayMessageType] = useState<'normal' | 'damage' | 'special' | 'healing'>('normal'); // メッセージタイプ
+  const [overlayMessageType, setOverlayMessageType] = useState<'normal' | 'damage' | 'special' | 'healing' | 'normal-player' | 'damage-player' | 'special-player' | 'healing-player' | 'normal-opponent' | 'damage-opponent' | 'special-opponent' | 'healing-opponent'>('normal'); // メッセージタイプ
   const battleLogRef = useRef<HTMLDivElement>(null);
   const overlayTimerRef = useRef<NodeJS.Timeout | null>(null); // タイマーIDをuseRefで管理
 
@@ -139,7 +139,7 @@ export default function BattleArena({
     console.log(`オーバーレイメッセージ表示: "${message}" (${type}-${isPlayer ? 'player' : 'opponent'})`);
     
     setOverlayMessage(message);
-    setOverlayMessageType(`${type}-${isPlayer ? 'player' : 'opponent'}` as any);
+    setOverlayMessageType(`${type}-${isPlayer ? 'player' : 'opponent'}` as 'normal-player' | 'damage-player' | 'special-player' | 'healing-player' | 'normal-opponent' | 'damage-opponent' | 'special-opponent' | 'healing-opponent');
     
     // 5秒後にメッセージを非表示
     overlayTimerRef.current = setTimeout(() => {

@@ -43,7 +43,7 @@ export default function SakeCardComponent({
     color: '#333'
   };
 
-  const statBarStyle = (value: number): React.CSSProperties => ({
+  const statBarStyle = (): React.CSSProperties => ({
     width: '100%',
     height: '6px',
     backgroundColor: '#e0e0e0',
@@ -163,7 +163,7 @@ export default function SakeCardComponent({
           
           <div style={statStyle}>
             <span style={{ color: '#333', fontWeight: '500' }}>🌸 華やか (攻撃)</span>
-            <div style={statBarStyle(card.attack)}>
+            <div style={statBarStyle()}>
               <div style={statFillStyle(card.attack)}></div>
             </div>
             <span style={{ fontSize: '0.8rem', color: '#555' }}>{card.attack}</span>
@@ -171,7 +171,7 @@ export default function SakeCardComponent({
           
           <div style={statStyle}>
             <span style={{ color: '#333', fontWeight: '500' }}>🍯 芳醇 (バランス)</span>
-            <div style={statBarStyle(card.defense)}>
+            <div style={statBarStyle()}>
               <div style={statFillStyle(card.defense)}></div>
             </div>
             <span style={{ fontSize: '0.8rem', color: '#555' }}>{card.defense}</span>
@@ -179,7 +179,7 @@ export default function SakeCardComponent({
           
           <div style={statStyle}>
             <span style={{ color: '#333', fontWeight: '500' }}>⛰️ 重厚 (防御)</span>
-            <div style={statBarStyle(card.hp)}>
+            <div style={statBarStyle()}>
               <div style={statFillStyle(card.hp)}></div>
             </div>
             <span style={{ fontSize: '0.8rem', color: '#555' }}>{card.hp}</span>
@@ -187,7 +187,7 @@ export default function SakeCardComponent({
           
           <div style={statStyle}>
             <span style={{ color: '#333', fontWeight: '500' }}>🌊 穏やか (回復)</span>
-            <div style={statBarStyle(card.healing)}>
+            <div style={statBarStyle()}>
               <div style={statFillStyle(card.healing)}></div>
             </div>
             <span style={{ fontSize: '0.8rem', color: '#555' }}>{card.healing}</span>
@@ -195,7 +195,7 @@ export default function SakeCardComponent({
           
           <div style={statStyle}>
             <span style={{ color: '#333', fontWeight: '500' }}>💨 ドライ (技巧)</span>
-            <div style={statBarStyle(card.speed)}>
+            <div style={statBarStyle()}>
               <div style={statFillStyle(card.speed)}></div>
             </div>
             <span style={{ fontSize: '0.8rem', color: '#555' }}>{card.speed}</span>
@@ -203,7 +203,7 @@ export default function SakeCardComponent({
           
           <div style={statStyle}>
             <span style={{ color: '#333', fontWeight: '500' }}>🦋 軽快 (スピード)</span>
-            <div style={statBarStyle(card.evasion)}>
+            <div style={statBarStyle()}>
               <div style={statFillStyle(card.evasion)}></div>
             </div>
             <span style={{ fontSize: '0.8rem', color: '#555' }}>{card.evasion}</span>
