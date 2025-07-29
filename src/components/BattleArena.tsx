@@ -717,6 +717,32 @@ export default function BattleArena({
           background: linear-gradient(135deg, rgba(255, 152, 0, 0.9), rgba(230, 81, 0, 0.9));
           border-right: 6px solid #F57C00;
         }
+        
+        /* モバイル専用のスタイル調整 */
+        @media (max-width: 768px) {
+          .overlay-message {
+            font-size: 1rem;
+            padding: 0.6rem 1rem;
+            min-width: min(250px, 85vw);
+            max-width: 92vw;
+          }
+          
+          .overlay-message[class*="-player"] {
+            top: 30%;
+          }
+          .overlay-message[class*="-opponent"] {
+            top: 40%;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          .overlay-message {
+            font-size: 0.9rem;
+            padding: 0.5rem 0.8rem;
+            min-width: min(220px, 80vw);
+            max-width: 95vw;
+          }
+        }
       `}</style>
       {/* ナビゲーションボタン */}
       <div style={{ 
@@ -817,8 +843,9 @@ export default function BattleArena({
             <div className="control-buttons" style={{ 
               display: 'flex', 
               justifyContent: 'center',
-              gap: '0.6rem',
-              flexWrap: 'wrap'
+              gap: isMobile ? '0.8rem' : '1rem',
+              flexWrap: 'wrap',
+              marginTop: isMobile ? '0.5rem' : '1rem'
             }}>
               <button
                 onClick={playerAttack}
