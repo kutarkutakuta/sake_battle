@@ -135,12 +135,12 @@ export default function BattleArena({
     
     // ダメージ計算（防御力で軽減）- 乗算ベースに変更
     const baseDamage = enhancedAttack * specialMultiplier;
-    // 防御による軽減は乗算で（最大50%軽減）、最低でも攻撃力の30%はダメージが通る
-    const defenseReduction = Math.min(0.5, enhancedDefense / (enhancedAttack + enhancedDefense) * 0.7);
-    const calculatedDamage = Math.max(Math.round(enhancedAttack * 0.3), Math.round(baseDamage * (1 - defenseReduction)));
+    // 防御による軽減は乗算で（最大60%軽減に増加）、最低でも攻撃力の25%はダメージが通る（30%→25%に削減）
+    const defenseReduction = Math.min(0.6, enhancedDefense / (enhancedAttack + enhancedDefense) * 0.8);
+    const calculatedDamage = Math.max(Math.round(enhancedAttack * 0.25), Math.round(baseDamage * (1 - defenseReduction)));
     
-    // ダメージにランダム要素を追加（0.85〜1.15倍のランダム倍率）
-    const damageRandomMultiplier = 0.85 + Math.random() * 0.3;
+    // ダメージにランダム要素を追加（0.8〜1.1倍のランダム倍率に調整）
+    const damageRandomMultiplier = 0.8 + Math.random() * 0.3;
     const damage = Math.round(calculatedDamage * damageRandomMultiplier);
     
     return { damage, isSpecial: isSpecialAttack, evaded: false };
