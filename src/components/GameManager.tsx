@@ -633,19 +633,40 @@ https://sake-battle.vercel.app/`;
               textAlign: 'center'
             }}>📜 バトルログ</h4>
             <div>
-              {gameResult.battleLog.map((log, index) => (
-                <p key={index} style={{ 
-                  margin: '0.25rem 0', 
-                  fontSize: '0.9rem',
-                  padding: '0.25rem 0.5rem',
-                  borderRadius: '4px',
-                  backgroundColor: log.includes('必殺技') ? '#fff3cd' : 'transparent',
-                  color: log.includes('必殺技') ? '#856404' : '#333',
-                  fontWeight: log.includes('必殺技') ? 'bold' : 'normal'
-                }}>
-                  {log}
-                </p>
-              ))}
+              {gameResult.battleLog.map((log, index) => {
+                // 奥義や必殺技のログかどうかを判定
+                const isUltimate = log.includes('🔥🔥🔥') && log.includes('奥義');
+                const isSpecial = log.includes('💥💥') || log.includes('⚡⚡');
+                
+                // 背景色を決定
+                let backgroundColor = 'transparent';
+                let color = '#333';
+                let fontWeight = 'normal';
+                
+                if (isUltimate) {
+                  backgroundColor = '#fff3cd'; // 奥義は黄色い背景
+                  color = '#856404';
+                  fontWeight = 'bold';
+                } else if (isSpecial) {
+                  backgroundColor = '#f8d7da'; // 必殺技は薄い赤背景
+                  color = '#721c24';
+                  fontWeight = 'bold';
+                }
+                
+                return (
+                  <p key={index} style={{ 
+                    margin: '0.25rem 0', 
+                    fontSize: '0.9rem',
+                    padding: '0.25rem 0.5rem',
+                    borderRadius: '4px',
+                    backgroundColor,
+                    color,
+                    fontWeight
+                  }}>
+                    {log}
+                  </p>
+                );
+              })}
             </div>
           </div>
 

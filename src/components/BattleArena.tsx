@@ -559,7 +559,7 @@ export default function BattleArena({
       minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column'
-    }}>
+    }} className="battle-container">
       <style>{`
         @keyframes pulse {
           0% { box-shadow: 0 0 15px #FFD700; }
@@ -614,7 +614,10 @@ export default function BattleArena({
           min-width: 200px;
         }
         
-        @media (max-width: 768px) {
+        @media (max-width: 600px) {
+          .battle-container {
+            padding: 0.5rem !important;
+          }
           .overlay-message {
             top: 35% !important;
             font-size: 1rem !important;
@@ -626,6 +629,137 @@ export default function BattleArena({
           }
           .overlay-message[class*="-opponent"] {
             top: 40% !important;
+          }
+          .back-button {
+            font-size: 0.8rem !important;
+            padding: 0.4rem 0.8rem !important;
+          }
+          .battle-header h2 {
+            font-size: 1.5rem !important;
+            margin: 0.5rem 0 !important;
+          }
+          .battle-controls-top {
+            margin-bottom: 0.8rem !important;
+            min-height: 80px !important;
+          }
+          .battle-controls-top > div {
+            padding: 0.8rem !important;
+            max-width: 100% !important;
+            min-height: 60px !important;
+          }
+          .battle-grid {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 1rem !important;
+            margin-bottom: 1rem !important;
+            align-items: center !important;
+            justify-content: center !important;
+          }
+          .card-section {
+            width: 100% !important;
+            max-width: 400px !important;
+            align-items: center !important;
+            margin-bottom: 0.5rem !important;
+            padding: 0 0.5rem !important;
+            box-sizing: border-box !important;
+          }
+          .card-section h3 {
+            font-size: 1.05rem !important;
+            margin-bottom: 0.6rem !important;
+          }
+          .card-section > div:nth-child(2) {
+            flex-direction: column !important;
+            gap: 0.8rem !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+          }
+          .card-section > div:nth-child(2) > div:first-child {
+            width: 280px !important;
+            min-width: 280px !important;
+            height: 45px !important;
+          }
+          .card-section > div:nth-child(2) > div:last-child {
+            transform: scale(0.9) !important;
+            transform-origin: center center !important;
+          }
+          .control-buttons {
+            gap: 0.4rem !important;
+          }
+          .control-buttons button {
+            min-width: 70px !important;
+            font-size: 0.85rem !important;
+            padding: 0.6rem 0.8rem !important;
+            flex: 1 1 auto !important;
+          }
+          .hp-bar {
+            height: 12px !important;
+          }
+          .gauge-bar {
+            height: 12px !important;
+          }
+          .battle-log {
+            max-height: 180px !important;
+            padding: 0.8rem !important;
+            flex: 1;
+            margin-top: 0.5rem !important;
+          }
+          .battle-log h4 {
+            font-size: 1rem !important;
+            margin: 0 0 0.5rem 0 !important;
+            padding-bottom: 0.3rem !important;
+          }
+          .battle-log p {
+            font-size: 0.82rem !important;
+            margin: 0.2rem 0 !important;
+            padding: 0.2rem 0.4rem !important;
+          }
+        }
+        
+        @media (min-width: 601px) and (max-width: 800px) {
+          .card-section > div:nth-child(2) {
+            flex-direction: column !important;
+            gap: 0.8rem !important;
+            align-items: center !important;
+            justify-content: center !important;
+          }
+          .card-section > div:nth-child(2) > div:first-child {
+            width: 240px !important;
+            min-width: 240px !important;
+            height: 45px !important;
+          }
+          .card-section > div:nth-child(2) > div:last-child {
+            transform: scale(0.95) !important;
+            transform-origin: center center !important;
+          }
+        }
+        
+        @media (min-width: 801px) {
+          .battle-grid {
+            display: flex !important;
+            flex-direction: row !important;
+            gap: 2rem !important;
+            margin-bottom: 1rem !important;
+            align-items: flex-start !important;
+            justify-content: center !important;
+          }
+          .card-section {
+            width: 45% !important;
+            max-width: 450px !important;
+          }
+          .card-section > div:nth-child(2) {
+            flex-direction: column !important;
+            gap: 0.8rem !important;
+            align-items: center !important;
+            justify-content: center !important;
+          }
+          .card-section > div:nth-child(2) > div:first-child {
+            width: 300px !important;
+            min-width: 300px !important;
+            height: 45px !important;
+          }
+          .card-section > div:nth-child(2) > div:last-child {
+            transform: scale(1.0) !important;
           }
         }
         
@@ -716,106 +850,6 @@ export default function BattleArena({
           border-color: #FF9800;
           background: linear-gradient(135deg, rgba(255, 152, 0, 0.9), rgba(230, 81, 0, 0.9));
           border-right: 6px solid #F57C00;
-        }
-        
-        @media (max-width: 768px) {
-          .battle-container {
-            padding: 0.5rem !important;
-          }
-          .back-button {
-            font-size: 0.8rem !important;
-            padding: 0.4rem 0.8rem !important;
-          }
-          .battle-header h2 {
-            font-size: 1.3rem !important;
-            margin: 0.5rem 0 !important;
-          }
-          .battle-controls-top {
-            margin-bottom: 0.8rem !important;
-            min-height: 80px !important;
-          }
-          .battle-controls-top > div {
-            padding: 0.8rem !important;
-            max-width: 100% !important;
-            min-height: 60px !important;
-          }
-          .battle-grid {
-            grid-template-columns: 1fr 1fr !important;
-            gap: 1rem !important;
-            margin-bottom: 1rem !important;
-            justify-items: center !important;
-          }
-          .control-buttons {
-            gap: 0.4rem !important;
-          }
-          .control-buttons button {
-            min-width: 70px !important;
-            font-size: 0.85rem !important;
-            padding: 0.6rem 0.8rem !important;
-            flex: 1 1 auto !important;
-          }
-          .hp-bar {
-            height: 14px !important;
-          }
-          .gauge-bar {
-            height: 10px !important;
-          }
-          .battle-log {
-            max-height: 180px !important;
-            padding: 0.8rem !important;
-            flex: 1;
-            margin-top: 0.5rem !important;
-          }
-          .battle-log h4 {
-            font-size: 0.95rem !important;
-            margin: 0 0 0.5rem 0 !important;
-            padding-bottom: 0.3rem !important;
-          }
-          .battle-log p {
-            font-size: 0.8rem !important;
-            margin: 0.2rem 0 !important;
-            padding: 0.2rem 0.4rem !important;
-          }
-          .card-section {
-            margin-bottom: 0.5rem !important;
-          }
-          .card-section h3 {
-            font-size: 1rem !important;
-            margin-bottom: 0.6rem !important;
-          }
-          .card-section > div:last-child {
-            transform: scale(0.85) !important;
-          }
-        }
-        
-        @media (max-width: 480px) {
-          .battle-grid {
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 1rem !important;
-            align-items: center !important;
-            justify-content: center !important;
-          }
-          .card-section {
-            width: 100% !important;
-            max-width: 400px !important;
-            align-items: center !important;
-          }
-          .card-section > div:last-child {
-            transform: scale(0.9) !important;
-          }
-        }
-        
-        @media (max-width: 400px) {
-          .control-buttons {
-            gap: 0.3rem !important;
-          }
-          .control-buttons button {
-            min-width: 60px !important;
-            font-size: 0.8rem !important;
-            padding: 0.5rem 0.4rem !important;
-            flex: 1 1 auto !important;
-          }
         }
       `}</style>
       {/* ナビゲーションボタン */}
@@ -973,12 +1007,12 @@ export default function BattleArena({
         </div>
       </div>
 
-      {/* バトルフィールド（プレイヤーと相手を横並び） */}
+      {/* バトルフィールド（プレイヤーと相手を縦並び） */}
       <div className="battle-grid" style={{
-        display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
-        gap: '2rem',
-        alignItems: 'start',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.5rem',
+        alignItems: 'center',
         marginBottom: '1rem',
         flex: '0 0 auto'
       }}>
@@ -990,67 +1024,98 @@ export default function BattleArena({
           alignItems: 'center'
         }}>
           <h3 style={{ marginBottom: '0.8rem', color: '#4CAF50', fontSize: '1.1rem' }}>あなたの酒</h3>
-          <div style={{ 
-            marginBottom: '0.8rem',
-            width: '100%',
-            maxWidth: '280px'
-          }}>
-            <div className="hp-bar" style={{
-              width: '100%',
-              height: '18px',
-              backgroundColor: '#e0e0e0',
-              borderRadius: '10px',
-              overflow: 'hidden',
-              position: 'relative'
-            }}>
-              <div style={{
-                width: `${getHpPercentage(battleState.playerHp, playerMaxHp)}%`,
-                height: '100%',
-                backgroundColor: getHpColor(getHpPercentage(battleState.playerHp, playerMaxHp)),
-                transition: 'width 0.5s ease'
-              }}></div>
-            </div>
-            <p style={{ margin: '0.4rem 0', fontWeight: 'bold', fontSize: '0.9rem' }}>
-              HP: {battleState.playerHp} / {playerMaxHp}
-            </p>
-            
-            {/* 必殺技ゲージ */}
-            <div style={{ marginTop: '0.4rem' }}>
-              <div className="gauge-bar" style={{
-                width: '100%',
-                height: '12px',
-                backgroundColor: '#333',
-                borderRadius: '8px',
-                overflow: 'hidden',
-                position: 'relative',
-                border: '2px solid #FFD700'
-              }}>
-                <div style={{
-                  width: `${playerSpecialGauge}%`,
-                  height: '100%',
-                  background: playerSpecialGauge >= 100 
-                    ? 'linear-gradient(90deg, #FFD700, #FFA500, #FF6347)' 
-                    : 'linear-gradient(90deg, #4169E1, #0000FF)',
-                  transition: 'width 0.5s ease',
-                  boxShadow: playerSpecialGauge >= 100 ? '0 0 10px #FFD700' : 'none'
-                }}></div>
-              </div>
-              <p style={{ 
-                margin: '0.2rem 0', 
-                fontSize: '0.75rem', 
-                fontWeight: 'bold',
-                color: playerSpecialGauge >= 100 ? '#FFD700' : '#666'
-              }}>
-                {playerSpecialGauge >= 100 ? '🔥 奥義READY！ 🔥' : `酔いゲージ: ${playerSpecialGauge}/100`}
-              </p>
-            </div>
-          </div>
-          <div style={{ 
-            transform: 'scale(0.85)',
+          
+          {/* HP・ゲージとカードを横並びに */}
+          <div style={{
             display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            width: '100%',
             justifyContent: 'center'
           }}>
-            <SakeCardComponent card={playerCard} showStats={false} />
+            {/* HP・酔いゲージ部分 */}
+            <div style={{ 
+              width: '200px',
+              minWidth: '200px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.4rem'
+            }}>
+              {/* HP と 酔いゲージを横並びに */}
+              <div style={{
+                display: 'flex',
+                gap: '0.3rem',
+                alignItems: 'center'
+              }}>
+                {/* HPゲージ */}
+                <div style={{ flex: '1' }}>
+                  <div className="hp-bar" style={{
+                    width: '100%',
+                    height: '12px',
+                    backgroundColor: '#e0e0e0',
+                    borderRadius: '6px',
+                    overflow: 'hidden',
+                    position: 'relative'
+                  }}>
+                    <div style={{
+                      width: `${getHpPercentage(battleState.playerHp, playerMaxHp)}%`,
+                      height: '100%',
+                      backgroundColor: getHpColor(getHpPercentage(battleState.playerHp, playerMaxHp)),
+                      transition: 'width 0.5s ease'
+                    }}></div>
+                  </div>
+                </div>
+                
+                {/* 酔いゲージ */}
+                <div style={{ flex: '1' }}>
+                  <div className="gauge-bar" style={{
+                    width: '100%',
+                    height: '12px',
+                    backgroundColor: '#333',
+                    borderRadius: '6px',
+                    overflow: 'hidden',
+                    position: 'relative',
+                    border: '1px solid #FFD700'
+                  }}>
+                    <div style={{
+                      width: `${playerSpecialGauge}%`,
+                      height: '100%',
+                      background: playerSpecialGauge >= 100 
+                        ? 'linear-gradient(90deg, #FFD700, #FFA500, #FF6347)' 
+                        : 'linear-gradient(90deg, #4169E1, #0000FF)',
+                      transition: 'width 0.5s ease',
+                      boxShadow: playerSpecialGauge >= 100 ? '0 0 8px #FFD700' : 'none'
+                    }}></div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* ラベル表示 */}
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '0.65rem',
+                fontWeight: 'bold'
+              }}>
+                <span style={{ color: '#ddd' }}>
+                  HP: {battleState.playerHp}/{playerMaxHp}
+                </span>
+                <span style={{ 
+                  color: playerSpecialGauge >= 100 ? '#FFD700' : '#ddd'
+                }}>
+                  {playerSpecialGauge >= 100 ? '🔥READY!' : `酔い:${playerSpecialGauge}`}
+                </span>
+              </div>
+            </div>
+            
+            {/* カード部分 */}
+            <div style={{ 
+              transform: 'scale(1.0)',
+              display: 'flex',
+              justifyContent: 'center'
+            }}>
+              <SakeCardComponent card={playerCard} showStats={false} />
+            </div>
           </div>
         </div>
 
@@ -1062,67 +1127,98 @@ export default function BattleArena({
           alignItems: 'center'
         }}>
           <h3 style={{ marginBottom: '0.8rem', color: '#f44336', fontSize: '1.1rem' }}>相手の酒</h3>
-          <div style={{ 
-            marginBottom: '0.8rem',
-            width: '100%',
-            maxWidth: '280px'
-          }}>
-            <div style={{
-              width: '100%',
-              height: '18px',
-              backgroundColor: '#e0e0e0',
-              borderRadius: '10px',
-              overflow: 'hidden',
-              position: 'relative'
-            }}>
-              <div style={{
-                width: `${getHpPercentage(battleState.opponentHp, opponentMaxHp)}%`,
-                height: '100%',
-                backgroundColor: getHpColor(getHpPercentage(battleState.opponentHp, opponentMaxHp)),
-                transition: 'width 0.5s ease'
-              }}></div>
-            </div>
-            <p style={{ margin: '0.4rem 0', fontWeight: 'bold', fontSize: '0.9rem' }}>
-              HP: {battleState.opponentHp} / {opponentMaxHp}
-            </p>
-            
-            {/* 相手の必殺技ゲージ */}
-            <div style={{ marginTop: '0.4rem' }}>
-              <div style={{
-                width: '100%',
-                height: '12px',
-                backgroundColor: '#333',
-                borderRadius: '8px',
-                overflow: 'hidden',
-                position: 'relative',
-                border: '2px solid #FF4500'
-              }}>
-                <div style={{
-                  width: `${opponentSpecialGauge}%`,
-                  height: '100%',
-                  background: opponentSpecialGauge >= 100 
-                    ? 'linear-gradient(90deg, #FF4500, #FF6347, #DC143C)' 
-                    : 'linear-gradient(90deg, #8B0000, #DC143C)',
-                  transition: 'width 0.5s ease',
-                  boxShadow: opponentSpecialGauge >= 100 ? '0 0 10px #FF4500' : 'none'
-                }}></div>
-              </div>
-              <p style={{ 
-                margin: '0.2rem 0', 
-                fontSize: '0.75rem', 
-                fontWeight: 'bold',
-                color: opponentSpecialGauge >= 100 ? '#FF4500' : '#666'
-              }}>
-                {opponentSpecialGauge >= 100 ? '⚠️ 奥義READY！ ⚠️' : `酔いゲージ: ${opponentSpecialGauge}/100`}
-              </p>
-            </div>
-          </div>
-          <div style={{ 
-            transform: 'scale(0.85)',
+          
+          {/* HP・ゲージとカードを横並びに */}
+          <div style={{
             display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            width: '100%',
             justifyContent: 'center'
           }}>
-            <SakeCardComponent card={opponentCard} showStats={false} />
+            {/* HP・酔いゲージ部分 */}
+            <div style={{ 
+              width: '200px',
+              minWidth: '200px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.4rem'
+            }}>
+              {/* HP と 酔いゲージを横並びに */}
+              <div style={{
+                display: 'flex',
+                gap: '0.3rem',
+                alignItems: 'center'
+              }}>
+                {/* HPゲージ */}
+                <div style={{ flex: '1' }}>
+                  <div style={{
+                    width: '100%',
+                    height: '12px',
+                    backgroundColor: '#e0e0e0',
+                    borderRadius: '6px',
+                    overflow: 'hidden',
+                    position: 'relative'
+                  }}>
+                    <div style={{
+                      width: `${getHpPercentage(battleState.opponentHp, opponentMaxHp)}%`,
+                      height: '100%',
+                      backgroundColor: getHpColor(getHpPercentage(battleState.opponentHp, opponentMaxHp)),
+                      transition: 'width 0.5s ease'
+                    }}></div>
+                  </div>
+                </div>
+                
+                {/* 酔いゲージ */}
+                <div style={{ flex: '1' }}>
+                  <div style={{
+                    width: '100%',
+                    height: '12px',
+                    backgroundColor: '#333',
+                    borderRadius: '6px',
+                    overflow: 'hidden',
+                    position: 'relative',
+                    border: '1px solid #FF4500'
+                  }}>
+                    <div style={{
+                      width: `${opponentSpecialGauge}%`,
+                      height: '100%',
+                      background: opponentSpecialGauge >= 100 
+                        ? 'linear-gradient(90deg, #FF4500, #FF6347, #DC143C)' 
+                        : 'linear-gradient(90deg, #8B0000, #DC143C)',
+                      transition: 'width 0.5s ease',
+                      boxShadow: opponentSpecialGauge >= 100 ? '0 0 8px #FF4500' : 'none'
+                    }}></div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* ラベル表示 */}
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '0.65rem',
+                fontWeight: 'bold'
+              }}>
+                <span style={{ color: '#ddd' }}>
+                  HP: {battleState.opponentHp}/{opponentMaxHp}
+                </span>
+                <span style={{ 
+                  color: opponentSpecialGauge >= 100 ? '#FF4500' : '#ddd'
+                }}>
+                  {opponentSpecialGauge >= 100 ? '⚠️READY!' : `酔い:${opponentSpecialGauge}`}
+                </span>
+              </div>
+            </div>
+            
+            {/* カード部分 */}
+            <div style={{ 
+              transform: 'scale(1.0)',
+              display: 'flex',
+              justifyContent: 'center'
+            }}>
+              <SakeCardComponent card={opponentCard} showStats={false} />
+            </div>
           </div>
         </div>
       </div>
@@ -1155,21 +1251,47 @@ export default function BattleArena({
           borderBottom: '1px solid #ddd'
         }}>📜 バトルログ</h4>
         <div style={{ paddingTop: '0.4rem' }}>
-          {battleState.battleLog.map((log, index) => (
-            <p key={index} style={{ 
-              margin: '0.2rem 0', 
-              fontSize: '0.85rem',
-              padding: '0.2rem 0.4rem',
-              borderRadius: '4px',
-              backgroundColor: index === battleState.battleLog.length - 1 ? '#e8f5e8' : 'transparent',
-              color: index === battleState.battleLog.length - 1 ? '#2e7d32' : '#333',
-              fontWeight: index === battleState.battleLog.length - 1 ? 'bold' : 'normal',
-              transition: 'all 0.3s ease',
-              lineHeight: '1.3'
-            }}>
-              {log}
-            </p>
-          ))}
+          {battleState.battleLog.map((log, index) => {
+            // 奥義や必殺技のログかどうかを判定
+            const isUltimate = log.includes('🔥🔥🔥') && log.includes('奥義');
+            const isSpecial = log.includes('💥💥') || log.includes('⚡⚡');
+            const isLatest = index === battleState.battleLog.length - 1;
+            
+            // 背景色を決定
+            let backgroundColor = 'transparent';
+            let color = '#333';
+            let fontWeight = 'normal';
+            
+            if (isLatest) {
+              backgroundColor = '#e8f5e8';
+              color = '#2e7d32';
+              fontWeight = 'bold';
+            } else if (isUltimate) {
+              backgroundColor = '#fff3cd'; // 奥義は黄色い背景
+              color = '#856404';
+              fontWeight = 'bold';
+            } else if (isSpecial) {
+              backgroundColor = '#f8d7da'; // 必殺技は薄い赤背景
+              color = '#721c24';
+              fontWeight = 'bold';
+            }
+            
+            return (
+              <p key={index} style={{ 
+                margin: '0.2rem 0', 
+                fontSize: '0.85rem',
+                padding: '0.2rem 0.4rem',
+                borderRadius: '4px',
+                backgroundColor,
+                color,
+                fontWeight,
+                transition: 'all 0.3s ease',
+                lineHeight: '1.3'
+              }}>
+                {log}
+              </p>
+            );
+          })}
         </div>
       </div>
       
