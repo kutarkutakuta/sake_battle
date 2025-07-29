@@ -9,6 +9,8 @@ interface BattleArenaProps {
   opponentCard: SakeCard;
   onBattleEnd: (winner: 'player' | 'opponent', turnCount: number, battleLog: string[]) => void;
   onBack: () => void;
+  onHome: () => void;
+  isMobile?: boolean;
 }
 
 const getFlavorBonus = (card: SakeCard) => {
@@ -74,7 +76,9 @@ export default function BattleArena({
   playerCard, 
   opponentCard, 
   onBattleEnd, 
-  onBack 
+  onBack,
+  onHome,
+  isMobile = false
 }: BattleArenaProps) {
   // フレーバーボーナスを適用した初期HP計算
   const playerBonus = getFlavorBonus(playerCard);
@@ -129,9 +133,11 @@ export default function BattleArena({
       return { damage: 0, isSpecial: false, evaded: true }; // 回避
     }
     
-    // ダメージ計算（防御力で軽減）- テンポアップ
-    const baseDamage = enhancedAttack * specialMultiplier * 1.0; // ダメージを元に戻す（0.8→1.0）
-    const damage = Math.max(1, Math.round(baseDamage - (enhancedDefense * 0.3))); // 防御効果を下げる（0.4→0.3）
+    // ダメージ計算（防御力で軽減）- 乗算ベースに変更
+    const baseDamage = enhancedAttack * specialMultiplier;
+    // 防御による軽減は乗算で（最大50%軽減）、最低でも攻撃力の30%はダメージが通る
+    const defenseReduction = Math.min(0.5, enhancedDefense / (enhancedAttack + enhancedDefense) * 0.7);
+    const damage = Math.max(Math.round(enhancedAttack * 0.3), Math.round(baseDamage * (1 - defenseReduction)));
     
     return { damage, isSpecial: isSpecialAttack, evaded: false };
   };
@@ -339,7 +345,7 @@ export default function BattleArena({
     } else if (shouldHeal) {
       const opponentBonus = getFlavorBonus(opponentCard);
       const enhancedHealing = opponentCard.healing * (1 + opponentBonus.healingBonus);
-      const healAmount = Math.round(enhancedHealing * 0.4); // 回復量を削減（0.6→0.4）
+      const healAmount = Math.round(enhancedHealing * 0.5); // 回復量を少し増加（0.4→0.5）
       const healSkillName = getHealSkillName(opponentCard);
       
       // 相手の回復時もゲージが減少
@@ -525,7 +531,7 @@ export default function BattleArena({
     setIsAnimating(true);
     const playerBonus = getFlavorBonus(playerCard);
     const enhancedHealing = playerCard.healing * (1 + playerBonus.healingBonus);
-    const healAmount = Math.round(enhancedHealing * 0.4); // 回復量を削減（0.6→0.4）
+    const healAmount = Math.round(enhancedHealing * 0.5); // 回復量を少し増加（0.4→0.5）
     const healSkillName = getHealSkillName(playerCard);
     
     // 回復時はゲージが減少
@@ -562,7 +568,7 @@ export default function BattleArena({
 
   return (
     <div style={{ 
-      padding: '1rem', 
+      padding: isMobile ? '1rem 0.5rem' : '1.5rem 1rem', 
       maxWidth: '1200px', 
       margin: '0 auto',
       minHeight: '100vh',
@@ -621,155 +627,6 @@ export default function BattleArena({
           max-width: 80vw;
           word-wrap: break-word;
           min-width: 200px;
-        }
-        
-        @media (max-width: 600px) {
-          .battle-container {
-            padding: 0.5rem !important;
-          }
-          .overlay-message {
-            top: 35% !important;
-            font-size: 1rem !important;
-            padding: 0.8rem 1.5rem !important;
-            max-width: 90vw !important;
-          }
-          .overlay-message[class*="-player"] {
-            top: 30% !important;
-          }
-          .overlay-message[class*="-opponent"] {
-            top: 40% !important;
-          }
-          .back-button {
-            font-size: 0.8rem !important;
-            padding: 0.4rem 0.8rem !important;
-          }
-          .battle-header h2 {
-            font-size: 1.5rem !important;
-            margin: 0.5rem 0 !important;
-          }
-          .battle-controls-top {
-            margin-bottom: 0.8rem !important;
-            min-height: 80px !important;
-          }
-          .battle-controls-top > div {
-            padding: 0.8rem !important;
-            max-width: 100% !important;
-            min-height: 60px !important;
-          }
-          .battle-grid {
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 1rem !important;
-            margin-bottom: 1rem !important;
-            align-items: center !important;
-            justify-content: center !important;
-          }
-          .card-section {
-            width: 100% !important;
-            max-width: 400px !important;
-            align-items: center !important;
-            margin-bottom: 0.5rem !important;
-            padding: 0 0.5rem !important;
-            box-sizing: border-box !important;
-          }
-          .card-section h3 {
-            font-size: 1.05rem !important;
-            margin-bottom: 0.6rem !important;
-          }
-          .card-section > div:nth-child(2) {
-            flex-direction: column !important;
-            gap: 0.8rem !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 100% !important;
-          }
-          .card-section > div:nth-child(2) > div:first-child {
-            width: 280px !important;
-            min-width: 280px !important;
-            height: 45px !important;
-          }
-          .card-section > div:nth-child(2) > div:last-child {
-            transform: scale(0.9) !important;
-            transform-origin: center center !important;
-          }
-          .control-buttons {
-            gap: 0.4rem !important;
-          }
-          .control-buttons button {
-            min-width: 70px !important;
-            font-size: 0.85rem !important;
-            padding: 0.6rem 0.8rem !important;
-            flex: 1 1 auto !important;
-          }
-          .hp-bar {
-            height: 12px !important;
-          }
-          .gauge-bar {
-            height: 12px !important;
-          }
-          .battle-log {
-            max-height: 180px !important;
-            padding: 0.8rem !important;
-            flex: 1;
-            margin-top: 0.5rem !important;
-          }
-          .battle-log h4 {
-            font-size: 1rem !important;
-            margin: 0 0 0.5rem 0 !important;
-            padding-bottom: 0.3rem !important;
-          }
-          .battle-log p {
-            font-size: 0.82rem !important;
-            margin: 0.2rem 0 !important;
-            padding: 0.2rem 0.4rem !important;
-          }
-        }
-        
-        @media (min-width: 601px) and (max-width: 800px) {
-          .card-section > div:nth-child(2) {
-            flex-direction: column !important;
-            gap: 0.8rem !important;
-            align-items: center !important;
-            justify-content: center !important;
-          }
-          .card-section > div:nth-child(2) > div:first-child {
-            width: 240px !important;
-            min-width: 240px !important;
-            height: 45px !important;
-          }
-          .card-section > div:nth-child(2) > div:last-child {
-            transform: scale(0.95) !important;
-            transform-origin: center center !important;
-          }
-        }
-        
-        @media (min-width: 801px) {
-          .battle-grid {
-            display: flex !important;
-            flex-direction: row !important;
-            gap: 2rem !important;
-            margin-bottom: 1rem !important;
-            align-items: flex-start !important;
-            justify-content: center !important;
-          }
-          .card-section {
-            width: 45% !important;
-            max-width: 450px !important;
-          }
-          .card-section > div:nth-child(2) {
-            flex-direction: column !important;
-            gap: 0.8rem !important;
-            align-items: center !important;
-            justify-content: center !important;
-          }
-          .card-section > div:nth-child(2) > div:first-child {
-            width: 300px !important;
-            min-width: 300px !important;
-            height: 45px !important;
-          }
-          .card-section > div:nth-child(2) > div:last-child {
-            transform: scale(1.0) !important;
-          }
         }
         
         /* デスクトップでの位置調整 */
@@ -865,35 +722,43 @@ export default function BattleArena({
       <div style={{ 
         display: 'flex', 
         justifyContent: 'flex-start', 
-        gap: '0.5rem',
-        marginBottom: '0.5rem' 
+        gap: '1rem',
+        marginBottom: isMobile ? '1rem' : '1.5rem',
+        alignItems: 'center',
+        flexWrap: 'wrap'
       }}>
         <button
           className="back-button"
           onClick={onBack}
           style={{
-            padding: '0.5rem 1rem',
+            padding: '8px 16px',
             backgroundColor: 'transparent',
             color: 'var(--foreground)',
             border: '2px solid var(--foreground)',
             borderRadius: '4px',
             cursor: 'pointer',
-            fontSize: '0.9rem'
+            fontSize: '0.9rem',
+            minWidth: '80px',
+            whiteSpace: 'nowrap',
+            flexShrink: 0
           }}
         >
           ← 戻る
         </button>
         <button
           className="home-button"
-          onClick={onBack}
+          onClick={onHome}
           style={{
-            padding: '0.5rem 1rem',
+            padding: '8px 16px',
             backgroundColor: 'transparent',
             color: 'var(--foreground)',
             border: '2px solid var(--foreground)',
             borderRadius: '4px',
             cursor: 'pointer',
-            fontSize: '0.9rem'
+            fontSize: '0.9rem',
+            minWidth: '80px',
+            whiteSpace: 'nowrap',
+            flexShrink: 0
           }}
         >
           🏠 ホーム
@@ -1016,12 +881,13 @@ export default function BattleArena({
         </div>
       </div>
 
-      {/* バトルフィールド（プレイヤーと相手を縦並び） */}
+      {/* バトルフィールド */}
       <div className="battle-grid" style={{
         display: 'flex',
-        flexDirection: 'column',
-        gap: '1.5rem',
-        alignItems: 'center',
+        flexDirection: isMobile ? 'column' : 'row',
+        gap: isMobile ? '1.5rem' : '2rem',
+        alignItems: isMobile ? 'center' : 'flex-start',
+        justifyContent: isMobile ? 'center' : 'center',
         marginBottom: '1rem',
         flex: '0 0 auto'
       }}>
@@ -1030,22 +896,25 @@ export default function BattleArena({
           textAlign: 'center',
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center'
+          alignItems: 'center',
+          width: isMobile ? '100%' : '45%',
+          maxWidth: isMobile ? '400px' : '450px'
         }}>
           <h3 style={{ marginBottom: '0.3rem', color: '#4CAF50', fontSize: '1.1rem' }}>あなたの酒</h3>
           
-          {/* HP・ゲージとカードを横並びに */}
+          {/* HP・ゲージとカードを常に縦並びに */}
           <div style={{
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
-            gap: '0.5rem',
+            gap: '0.8rem',
             width: '100%',
             justifyContent: 'center'
           }}>
             {/* HP・酔いゲージ部分 */}
             <div style={{ 
-              width: '200px',
-              minWidth: '200px',
+              width: '280px',
+              minWidth: '280px',
               display: 'flex',
               flexDirection: 'column',
               gap: '0.4rem'
@@ -1119,7 +988,8 @@ export default function BattleArena({
             
             {/* カード部分 */}
             <div style={{ 
-              transform: 'scale(1.0)',
+              transform: 'scale(0.9)',
+              transformOrigin: 'center center',
               display: 'flex',
               justifyContent: 'center'
             }}>
@@ -1133,22 +1003,25 @@ export default function BattleArena({
           textAlign: 'center',
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center'
+          alignItems: 'center',
+          width: isMobile ? '100%' : '45%',
+          maxWidth: isMobile ? '400px' : '450px'
         }}>
           <h3 style={{ marginBottom: '0.3rem', color: '#f44336', fontSize: '1.1rem' }}>相手の酒</h3>
           
-          {/* HP・ゲージとカードを横並びに */}
+          {/* HP・ゲージとカードを常に縦並びに */}
           <div style={{
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
-            gap: '0.5rem',
+            gap: '0.8rem',
             width: '100%',
             justifyContent: 'center'
           }}>
             {/* HP・酔いゲージ部分 */}
             <div style={{ 
-              width: '200px',
-              minWidth: '200px',
+              width: '280px',
+              minWidth: '280px',
               display: 'flex',
               flexDirection: 'column',
               gap: '0.4rem'
@@ -1222,7 +1095,8 @@ export default function BattleArena({
             
             {/* カード部分 */}
             <div style={{ 
-              transform: 'scale(1.0)',
+              transform: 'scale(0.9)',
+              transformOrigin: 'center center',
               display: 'flex',
               justifyContent: 'center'
             }}>

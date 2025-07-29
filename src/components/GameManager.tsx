@@ -428,20 +428,24 @@ https://sake-battle.vercel.app/`;
             marginBottom: isMobile ? '1rem' : '1.5rem',
             display: 'flex',
             gap: '1rem',
-            flexWrap: 'wrap'
+            flexWrap: 'wrap',
+            alignItems: 'center'
           }}>
             {selectionStep === 'opponent' ? (
               <>
                 <button
                   onClick={handleCancelSelection}
                   style={{
-                    padding: '0.5rem 1rem',
+                    padding: '8px 16px',
                     backgroundColor: 'transparent',
                     color: 'var(--foreground)',
                     border: '2px solid var(--foreground)',
                     borderRadius: '4px',
                     cursor: 'pointer',
-                    fontSize: '0.9rem'
+                    fontSize: '0.9rem',
+                    minWidth: '80px',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0
                   }}
                 >
                   ← 戻る
@@ -450,13 +454,16 @@ https://sake-battle.vercel.app/`;
                 <button
                   onClick={resetGame}
                   style={{
-                    padding: '0.5rem 1rem',
+                    padding: '8px 16px',
                     backgroundColor: 'transparent',
                     color: 'var(--foreground)',
                     border: '2px solid var(--foreground)',
                     borderRadius: '4px',
                     cursor: 'pointer',
-                    fontSize: '0.9rem'
+                    fontSize: '0.9rem',
+                    minWidth: '80px',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0
                   }}
                 >
                   🏠 ホーム
@@ -466,13 +473,16 @@ https://sake-battle.vercel.app/`;
               <button
                 onClick={resetGame}
                 style={{
-                  padding: '0.5rem 1rem',
+                  padding: '8px 16px',
                   backgroundColor: 'transparent',
                   color: 'var(--foreground)',
                   border: '2px solid var(--foreground)',
                   borderRadius: '4px',
                   cursor: 'pointer',
-                  fontSize: '0.9rem'
+                  fontSize: '0.9rem',
+                  minWidth: '80px',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0
                 }}
               >
                 🏠 ホーム
@@ -571,102 +581,93 @@ https://sake-battle.vercel.app/`;
         opponentCard={opponentCard}
         onBattleEnd={handleBattleEnd}
         onBack={handleBackFromBattle}
+        onHome={resetGame}
+        isMobile={isMobile}
       />
     );
   }
 
   if (gameState === 'result' && gameResult) {
     return (
-      <div className="result-main-container" style={{
+      <div style={{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        padding: '1rem',
-        minHeight: '100vh',
-        maxHeight: 'calc(100vh - 2rem)',
-        overflow: 'hidden',
-        paddingBottom: isMobile ? '4rem' : '2rem'
+        paddingTop: isMobile ? '1rem' : '1.5rem',
+        paddingLeft: isMobile ? '0.5rem' : '1rem',
+        paddingRight: isMobile ? '0.5rem' : '1rem',
+        paddingBottom: isMobile ? '5rem' : '2rem',
+        minHeight: isMobile ? '100dvh' : '100vh',
+        maxHeight: isMobile ? 'calc(100vh - 6rem)' : 'none'
       }}>
-        <style>{`
-          @media (max-width: 768px) {
-            .back-button {
-              font-size: 0.8rem !important;
-              padding: 0.4rem 0.8rem !important;
-            }
-            .result-container {
-              padding: 1rem !important;
-              margin: 0 1rem !important;
-            }
-            .result-title {
-              font-size: 2rem !important;
-            }
-            .result-buttons {
-              flex-direction: column !important;
-              gap: 0.8rem !important;
-            }
-            .result-buttons button {
-              width: 100% !important;
-              font-size: 1rem !important;
-              padding: 0.8rem 1rem !important;
-            }
-          }
-          
-          /* モバイルでのビューポート調整 */
-          @media (max-width: 768px) {
-            .result-main-container {
-              max-height: calc(100vh - 6rem) !important;
-              padding-bottom: 5rem !important;
-            }
-          }
-          
-          @supports (-webkit-touch-callout: none) {
-            /* iOS Safari用 */
-            .result-main-container {
-              max-height: calc(100vh - 8rem) !important;
-              padding-bottom: 6rem !important;
-            }
-          }
-        `}</style>
-        {/* 戻るボタン */}
-        <div style={{ 
-          alignSelf: 'flex-start', 
-          marginBottom: '1rem',
-          marginTop: '0.5rem',
+        <div style={{
+          maxWidth: '1200px',
+          margin: '0 auto',
           width: '100%',
-          maxWidth: '800px'
+          display: 'flex',
+          flexDirection: 'column'
         }}>
-          <button
-            className="back-button"
-            onClick={resetGame}
-            style={{
-              padding: '0.5rem 1rem',
-              backgroundColor: 'transparent',
-              color: 'var(--foreground)',
-              border: '2px solid var(--foreground)',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              fontSize: '0.9rem'
-            }}
-          >
-            🏠 ホーム
-          </button>
-        </div>
-        
-        <div className="result-container" style={{
+          {/* ナビゲーションボタン */}
+          <div style={{ 
+            marginBottom: isMobile ? '1rem' : '1.5rem',
+            display: 'flex',
+            gap: '1rem',
+            alignItems: 'center',
+            flexWrap: 'wrap'
+          }}>
+            <button
+              onClick={() => {
+                setGameState('cardSelection');
+                setSelectionStep('opponent');
+                setOpponentCard(null);
+              }}
+              style={{
+                padding: '8px 16px',
+                backgroundColor: 'transparent',
+                color: 'var(--foreground)',
+                border: '2px solid var(--foreground)',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontSize: '0.9rem',
+                minWidth: '80px',
+                whiteSpace: 'nowrap',
+                flexShrink: 0
+              }}
+            >
+              ← 戻る
+            </button>
+            <button
+              onClick={resetGame}
+              style={{
+                padding: '8px 16px',
+                backgroundColor: 'transparent',
+                color: 'var(--foreground)',
+                border: '2px solid var(--foreground)',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontSize: '0.9rem',
+                minWidth: '80px',
+                whiteSpace: 'nowrap',
+                flexShrink: 0
+              }}
+            >
+              🏠 ホーム
+            </button>
+          </div>
+          
+        <div style={{
           textAlign: 'center',
-          maxWidth: '800px',
           width: '100%',
-          padding: '1.5rem',
+          padding: isMobile ? '1rem' : '1.5rem',
+          margin: isMobile ? '0 1rem' : '0',
           backgroundColor: gameResult.winner === 'player' ? '#e8f5e8' : '#ffeaea',
           borderRadius: '12px',
           border: `3px solid ${gameResult.winner === 'player' ? '#4CAF50' : '#f44336'}`,
-          flex: '1',
           display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden'
+          flexDirection: 'column'
         }}>
-          <h2 className="result-title" style={{
-            fontSize: '2.5rem',
+          <h2 style={{
+            fontSize: isMobile ? '2rem' : '2.5rem',
             marginBottom: '0.5rem',
             color: gameResult.winner === 'player' ? '#4CAF50' : '#f44336'
           }}>
@@ -700,10 +701,9 @@ https://sake-battle.vercel.app/`;
             borderRadius: '8px',
             padding: '1rem',
             marginBottom: '1.5rem',
-            flex: '1',
             overflowY: 'auto',
             textAlign: 'left',
-            minHeight: '200px'
+            maxHeight: isMobile ? '300px' : '400px'
           }}>
             <h4 style={{ 
               margin: '0 0 1rem 0',
@@ -750,11 +750,12 @@ https://sake-battle.vercel.app/`;
             </div>
           </div>
 
-          <div className="result-buttons" style={{
+          <div style={{
             display: 'flex',
-            gap: '1rem',
+            gap: isMobile ? '0.8rem' : '1rem',
             justifyContent: 'center',
             alignItems: 'center',
+            flexDirection: isMobile ? 'column' : 'row',
             flexWrap: 'wrap',
             width: '100%',
             margin: '0 auto'
@@ -762,14 +763,15 @@ https://sake-battle.vercel.app/`;
             <button
               onClick={playAgain}
               style={{
-                padding: '1rem 2rem',
-                fontSize: '1.1rem',
+                padding: isMobile ? '0.8rem 1rem' : '1rem 2rem',
+                fontSize: isMobile ? '1rem' : '1.1rem',
                 fontWeight: 'bold',
                 backgroundColor: '#4CAF50',
                 color: 'white',
                 border: 'none',
                 borderRadius: '8px',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                width: isMobile ? '100%' : 'auto'
               }}
             >
               もう一度戦う
@@ -778,15 +780,16 @@ https://sake-battle.vercel.app/`;
             <button
               onClick={shareToX}
               style={{
-                padding: '1rem 2rem',
-                fontSize: '1.1rem',
+                padding: isMobile ? '0.8rem 1rem' : '1rem 2rem',
+                fontSize: isMobile ? '1rem' : '1.1rem',
                 fontWeight: 'bold',
                 backgroundColor: '#1DA1F2',
                 color: 'white',
                 border: 'none',
                 borderRadius: '8px',
                 cursor: 'pointer',
-                transition: 'background-color 0.3s ease'
+                transition: 'background-color 0.3s ease',
+                width: isMobile ? '100%' : 'auto'
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.backgroundColor = '#1991DB';
@@ -798,6 +801,7 @@ https://sake-battle.vercel.app/`;
               🐦 結果をXに投稿
             </button>
           </div>
+        </div>
         </div>
       </div>
     );
