@@ -43,22 +43,23 @@ export default function GameManager() {
     alert(`🍶 日本酒バトル ー Sake Battler ー ルール説明
 
 1. あなたの日本酒カードを選択します
-2. ランダムで選ばれた相手と戦います
+2. 対戦相手を選択します
 3. ターン制で攻撃または回復を選択できます
-4. HPが0になった方が負けです
+4. 酔いゲージが溜まると奥義が発動可能になります
+5. HPが0になった方が負けです
 
 📊 ステータス説明:
-• 華やか	攻撃↑↑	防御↓	技発動率↑
-• 芳醇	攻撃↑	防御↑↑	HP↑
-• 重厚	防御↑↑↑	HP↑↑
-• 穏やか	防御↑	回復↑
-• ドライ	攻撃↑	防御↓	技発動率↑↑
-• 軽快 	攻撃↑	防御↓↓	先制率↑
+• 華やか: 攻撃↑↑	防御↓	技発動率↑
+• 芳醇: 攻撃↑	防御↑↑	HP↑
+• 重厚: 防御↑↑↑	HP↑↑
+• 穏やか: 防御↑	回復↑
+• ドライ: 攻撃↑	防御↓	技発動率↑↑
+• 軽快: 攻撃↑	防御↓↓	先制率↑
 
 ⭐ 人気度システム:
 • スコア3.5以上の日本酒には軽微な人気補正が適用されます
 • 人気補正により各ステータスがわずかに強化されます
-• 人気酒対戦では高評価の日本酒と戦えます
+• 強敵と対戦では高評価の日本酒と戦えます
 
 戦略的にカードを選んでバトルを楽しもう！`);
   };
@@ -558,7 +559,8 @@ https://sake-battle.vercel.app/`;
         padding: '1rem',
         minHeight: '100vh',
         maxHeight: 'calc(100vh - 2rem)',
-        overflow: 'hidden'
+        overflow: 'hidden',
+        paddingBottom: isMobile ? '4rem' : '2rem'
       }}>
         <style>{`
           @media (max-width: 768px) {
@@ -587,15 +589,16 @@ https://sake-battle.vercel.app/`;
           /* モバイルでのビューポート調整 */
           @media (max-width: 768px) {
             .result-main-container {
-              max-height: calc(100vh - 4rem) !important;
-              padding-bottom: 2rem !important;
+              max-height: calc(100vh - 6rem) !important;
+              padding-bottom: 5rem !important;
             }
           }
           
           @supports (-webkit-touch-callout: none) {
             /* iOS Safari用 */
             .result-main-container {
-              max-height: calc(100vh - 6rem) !important;
+              max-height: calc(100vh - 8rem) !important;
+              padding-bottom: 6rem !important;
             }
           }
         `}</style>
