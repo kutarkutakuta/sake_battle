@@ -13,6 +13,7 @@ interface GameResult {
   playerCard: SakeCard;
   opponentCard: SakeCard;
   turnCount: number;
+  battleLog: string[];
 }
 
 export default function GameManager() {
@@ -85,13 +86,14 @@ export default function GameManager() {
     }
   };
 
-  const handleBattleEnd = (winner: 'player' | 'opponent', turnCount: number) => {
+  const handleBattleEnd = (winner: 'player' | 'opponent', turnCount: number, battleLog: string[]) => {
     if (playerCard && opponentCard) {
       setGameResult({
         winner,
         playerCard,
         opponentCard,
-        turnCount
+        turnCount,
+        battleLog
       });
       setGameState('result');
     }
@@ -381,6 +383,41 @@ export default function GameManager() {
           }}>
             🎯 バトルターン数: {gameResult.turnCount}ターン
           </p>
+
+          {/* バトルログセクション */}
+          <div style={{
+            backgroundColor: '#f9f9f9',
+            border: '1px solid #ddd',
+            borderRadius: '8px',
+            padding: '1rem',
+            marginBottom: '2rem',
+            maxHeight: '300px',
+            overflowY: 'auto',
+            textAlign: 'left'
+          }}>
+            <h4 style={{ 
+              margin: '0 0 1rem 0',
+              color: '#333',
+              fontWeight: 'bold',
+              fontSize: '1.1rem',
+              textAlign: 'center'
+            }}>📜 バトルログ</h4>
+            <div>
+              {gameResult.battleLog.map((log, index) => (
+                <p key={index} style={{ 
+                  margin: '0.25rem 0', 
+                  fontSize: '0.9rem',
+                  padding: '0.25rem 0.5rem',
+                  borderRadius: '4px',
+                  backgroundColor: log.includes('必殺技') ? '#fff3cd' : 'transparent',
+                  color: log.includes('必殺技') ? '#856404' : '#333',
+                  fontWeight: log.includes('必殺技') ? 'bold' : 'normal'
+                }}>
+                  {log}
+                </p>
+              ))}
+            </div>
+          </div>
 
           <div style={{
             display: 'flex',
