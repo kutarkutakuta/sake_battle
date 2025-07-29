@@ -17,13 +17,13 @@ export const metadata: Metadata = {
   description: "日本酒のフレーバーチャートを使ったカードバトルゲーム",
   icons: {
     icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: '32x32', type: 'image/x-icon' }
+      { url: '/icon.png', type: 'image/png' },
+      { url: '/favicon.png', sizes: '32x32', type: 'image/png' }
     ],
     apple: [
-      { url: '/apple-icon.svg', sizes: '180x180', type: 'image/svg+xml' }
+      { url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }
     ],
-    shortcut: '/favicon.ico'
+    shortcut: '/favicon.png'
   },
   manifest: '/manifest.json'
 };

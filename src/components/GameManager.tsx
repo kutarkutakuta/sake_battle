@@ -295,9 +295,26 @@ https://sake-battle.vercel.app/`;
             fontWeight: 'bold',
             color: 'var(--foreground)',
             marginBottom: isMobile ? '0.3rem' : '0.5rem',
-            lineHeight: '1.2'
+            lineHeight: '1.2',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'column',
+            gap: '0.5rem'
           }}>
-            🍶 日本酒バトル<br/><span style={{fontSize: '0.7em'}}>ー Sake Battler ー</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <img 
+                src="/icon.png" 
+                alt="日本酒バトル"
+                style={{
+                  width: isMobile ? '5rem' : '6rem',
+                  height: isMobile ? '5rem' : '6rem',
+                  objectFit: 'contain'
+                }}
+              />
+              日本酒バトル
+            </div>
+            <span style={{fontSize: '0.7em'}}>ー Sake Battler ー</span>
           </h1>
           
           <p style={{
