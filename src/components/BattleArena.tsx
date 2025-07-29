@@ -137,7 +137,11 @@ export default function BattleArena({
     const baseDamage = enhancedAttack * specialMultiplier;
     // 防御による軽減は乗算で（最大50%軽減）、最低でも攻撃力の30%はダメージが通る
     const defenseReduction = Math.min(0.5, enhancedDefense / (enhancedAttack + enhancedDefense) * 0.7);
-    const damage = Math.max(Math.round(enhancedAttack * 0.3), Math.round(baseDamage * (1 - defenseReduction)));
+    const calculatedDamage = Math.max(Math.round(enhancedAttack * 0.3), Math.round(baseDamage * (1 - defenseReduction)));
+    
+    // ダメージにランダム要素を追加（0.85〜1.15倍のランダム倍率）
+    const damageRandomMultiplier = 0.85 + Math.random() * 0.3;
+    const damage = Math.round(calculatedDamage * damageRandomMultiplier);
     
     return { damage, isSpecial: isSpecialAttack, evaded: false };
   };
@@ -345,7 +349,9 @@ export default function BattleArena({
     } else if (shouldHeal) {
       const opponentBonus = getFlavorBonus(opponentCard);
       const enhancedHealing = opponentCard.healing * (1 + opponentBonus.healingBonus);
-      const healAmount = Math.round(enhancedHealing * 0.5); // 回復量を少し増加（0.4→0.5）
+      // ランダム要素を追加（0.4〜0.6倍のランダム倍率）
+      const randomMultiplier = 0.4 + Math.random() * 0.2;
+      const healAmount = Math.round(enhancedHealing * randomMultiplier);
       const healSkillName = getHealSkillName(opponentCard);
       
       // 相手の回復時もゲージが減少
@@ -531,7 +537,9 @@ export default function BattleArena({
     setIsAnimating(true);
     const playerBonus = getFlavorBonus(playerCard);
     const enhancedHealing = playerCard.healing * (1 + playerBonus.healingBonus);
-    const healAmount = Math.round(enhancedHealing * 0.5); // 回復量を少し増加（0.4→0.5）
+    // ランダム要素を追加（0.4〜0.6倍のランダム倍率）
+    const randomMultiplier = 0.4 + Math.random() * 0.2;
+    const healAmount = Math.round(enhancedHealing * randomMultiplier);
     const healSkillName = getHealSkillName(playerCard);
     
     // 回復時はゲージが減少
