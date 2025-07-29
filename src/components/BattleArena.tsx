@@ -7,7 +7,7 @@ import SakeCardComponent from '@/components/SakeCard';
 interface BattleArenaProps {
   playerCard: SakeCard;
   opponentCard: SakeCard;
-  onBattleEnd: (winner: 'player' | 'opponent') => void;
+  onBattleEnd: (winner: 'player' | 'opponent', turnCount: number) => void;
   onBack: () => void;
 }
 
@@ -28,6 +28,7 @@ export default function BattleArena({
   });
 
   const [isAnimating, setIsAnimating] = useState(false);
+  const [turnCount, setTurnCount] = useState(1);
   const battleLogRef = useRef<HTMLDivElement>(null);
 
   const calculateDamage = (attacker: SakeCard, defender: SakeCard): number => {
@@ -43,6 +44,35 @@ export default function BattleArena({
     // ダメージ計算（防御力で軽減）
     const damage = Math.max(1, Math.round(baseDamage - (defense * 0.3)));
     return damage;
+  };
+
+  const getAttackSkillName = (card: SakeCard): string => {
+    // フレーバーチャートの最も高い値に基づいて技名を決定
+    const flavors = {
+      華やか: card.flavorChart.f1,
+      芳醇: card.flavorChart.f2,
+      重厚: card.flavorChart.f3,
+      穏やか: card.flavorChart.f4,
+      ドライ: card.flavorChart.f5,
+      軽快: card.flavorChart.f6
+    };
+
+    const maxFlavor = Object.entries(flavors).reduce((a, b) => 
+      a[1] > b[1] ? a : b
+    );
+
+    const skillNames = {
+      華やか: ['花吹雪斬り', '桜舞い連撃', '華麗なる一閃', '花嵐', '雅な舞踏剣'],
+      芳醇: ['深淵の香撃', '芳香烈波', '馥郁たる重打', '香りの竜巻', '濃厚なる一撃'],
+      重厚: ['大地砕き', '鉄壁崩し', '重厚な鉄槌', '山崩し', '堂々たる正拳'],
+      穏やか: ['静寂の波動', '安らぎの風', '穏やかなる癒撃', '和みの拳', '心静める一撃'],
+      ドライ: ['鋭利な切断', 'キレ味抜群斬り', '辛口の刃', '鋭角アタック', 'スパッと斬撃'],
+      軽快: ['疾風迅雷', '軽やかステップ', '風のような連打', '軽快リズム打ち', 'スピード突き']
+    };
+
+    const flavorKey = maxFlavor[0] as keyof typeof skillNames;
+    const skills = skillNames[flavorKey];
+    return skills[Math.floor(Math.random() * skills.length)];
   };
 
   const opponentTurn = useCallback(() => {
@@ -66,13 +96,15 @@ export default function BattleArena({
           battleLog: [...prev.battleLog, `${opponentCard.name}が回復！ ${actualHeal}HP回復した！`]
         };
       });
+      setTurnCount(prev => prev + 1);
     } else {
       const damage = calculateDamage(opponentCard, playerCard);
+      const skillName = getAttackSkillName(opponentCard);
       setBattleState(prev => {
         const newPlayerHp = Math.max(0, prev.playerHp - damage);
         const logMessage = damage > 0 
-          ? `${opponentCard.name}の攻撃！ ${damage}ダメージ！`
-          : `${opponentCard.name}の攻撃！ ${playerCard.name}が回避した！`;
+          ? `${opponentCard.name}の${skillName}！ ${damage}ダメージ！`
+          : `${opponentCard.name}の${skillName}！ ${playerCard.name}が回避した！`;
         
         return {
           ...prev,
@@ -81,6 +113,7 @@ export default function BattleArena({
           battleLog: [...prev.battleLog, logMessage]
         };
       });
+      setTurnCount(prev => prev + 1);
     }
     
     setTimeout(() => setIsAnimating(false), 1000);
@@ -108,7 +141,7 @@ export default function BattleArena({
       }));
       
       setTimeout(() => {
-        onBattleEnd(winner);
+        onBattleEnd(winner, turnCount);
       }, 3000);
     }
   }, [battleState.playerHp, battleState.opponentHp]);
@@ -125,12 +158,13 @@ export default function BattleArena({
     
     setIsAnimating(true);
     const damage = calculateDamage(playerCard, opponentCard);
+    const skillName = getAttackSkillName(playerCard);
     
     setBattleState(prev => {
       const newOpponentHp = Math.max(0, prev.opponentHp - damage);
       const logMessage = damage > 0 
-        ? `${playerCard.name}の攻撃！ ${damage}ダメージ！`
-        : `${playerCard.name}の攻撃！ ${opponentCard.name}が回避した！`;
+        ? `${playerCard.name}の${skillName}！ ${damage}ダメージ！`
+        : `${playerCard.name}の${skillName}！ ${opponentCard.name}が回避した！`;
       
       return {
         ...prev,
@@ -140,6 +174,7 @@ export default function BattleArena({
       };
     });
     
+    setTurnCount(prev => prev + 1);
     setTimeout(() => setIsAnimating(false), 1000);
   };
 
@@ -161,6 +196,7 @@ export default function BattleArena({
       };
     });
     
+    setTurnCount(prev => prev + 1);
     setTimeout(() => setIsAnimating(false), 1000);
   };
 
@@ -211,7 +247,7 @@ export default function BattleArena({
       }}>
         {/* プレイヤーカード */}
         <div style={{ textAlign: 'center' }}>
-          <h3 style={{ marginBottom: '1rem', color: '#4CAF50' }}>あなたのカード</h3>
+          <h3 style={{ marginBottom: '1rem', color: '#4CAF50' }}>あなたの酒</h3>
           <div style={{ marginBottom: '1rem' }}>
             <div style={{
               width: '100%',
@@ -244,7 +280,7 @@ export default function BattleArena({
             marginBottom: '1rem'
           }}>
             <h4 style={{ 
-              margin: '0 0 1rem 0',
+              margin: '0 0 0.5rem 0',
               color: '#333',
               fontWeight: 'bold',
               fontSize: '1.1rem'
@@ -256,6 +292,15 @@ export default function BattleArena({
                   : '⏳ 相手のターン'
               }
             </h4>
+            
+            <p style={{
+              margin: '0 0 1rem 0',
+              color: '#666',
+              fontSize: '0.9rem',
+              fontWeight: 'bold'
+            }}>
+              ターン {turnCount}
+            </p>
             
             {!battleState.isGameOver && battleState.turn === 'player' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -298,7 +343,7 @@ export default function BattleArena({
 
         {/* 相手カード */}
         <div style={{ textAlign: 'center' }}>
-          <h3 style={{ marginBottom: '1rem', color: '#f44336' }}>相手のカード</h3>
+          <h3 style={{ marginBottom: '1rem', color: '#f44336' }}>相手の酒</h3>
           <div style={{ marginBottom: '1rem' }}>
             <div style={{
               width: '100%',

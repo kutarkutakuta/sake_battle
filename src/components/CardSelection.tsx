@@ -8,12 +8,13 @@ import SakeCardComponent from '@/components/SakeCard';
 interface CardSelectionProps {
   onCardSelect: (card: SakeCard) => void;
   onBack: () => void;
+  excludeCardId?: number;
+  title?: string;
 }
 
-export default function CardSelection({ onCardSelect, onBack }: CardSelectionProps) {
+export default function CardSelection({ onCardSelect, onBack, excludeCardId, title }: CardSelectionProps) {
   const [cards, setCards] = useState<SakeCard[]>([]);
   const [filteredCards, setFilteredCards] = useState<SakeCard[]>([]);
-  const [selectedCard, setSelectedCard] = useState<SakeCard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -29,8 +30,12 @@ export default function CardSelection({ onCardSelect, onBack }: CardSelectionPro
       setIsSearching(true);
       try {
         // 常に検索APIを使用（検索語がない場合は全件取得）
-        const searchResults = await SakenowaAPI.searchSakeCards(searchTerm.trim(), 200);
-        setFilteredCards(searchResults);
+        const searchResults = await SakenowaAPI.searchSakeCards(searchTerm.trim(), 50);
+        // excludeCardIdが指定されている場合はそのカードを除外
+        const filteredResults = excludeCardId 
+          ? searchResults.filter(card => card.id !== excludeCardId)
+          : searchResults;
+        setFilteredCards(filteredResults);
       } catch (error) {
         console.error('検索エラー:', error);
         // エラーの場合はローカルフィルタリングにフォールバック
@@ -59,12 +64,16 @@ export default function CardSelection({ onCardSelect, onBack }: CardSelectionPro
       setLoading(true);
       setError(null);
       // 初期表示では検索APIを使用して全件取得
-      const sakeCards = await SakenowaAPI.searchSakeCards('', 100);
+      const sakeCards = await SakenowaAPI.searchSakeCards('', 30);
       if (sakeCards.length === 0) {
         setError('日本酒データが見つかりませんでした');
       } else {
-        setCards(sakeCards);
-        setFilteredCards(sakeCards);
+        // excludeCardIdが指定されている場合はそのカードを除外
+        const filteredSakeCards = excludeCardId 
+          ? sakeCards.filter(card => card.id !== excludeCardId)
+          : sakeCards;
+        setCards(filteredSakeCards);
+        setFilteredCards(filteredSakeCards);
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : '不明なエラーが発生しました';
@@ -76,13 +85,11 @@ export default function CardSelection({ onCardSelect, onBack }: CardSelectionPro
   };
 
   const handleCardClick = (card: SakeCard) => {
-    setSelectedCard(card);
+    onCardSelect(card);
   };
 
-  const handleConfirm = () => {
-    if (selectedCard) {
-      onCardSelect(selectedCard);
-    }
+  const handleBreweryClick = (brewery: string) => {
+    setSearchTerm(brewery);
   };
 
   if (loading) {
@@ -153,7 +160,7 @@ export default function CardSelection({ onCardSelect, onBack }: CardSelectionPro
         marginBottom: '2rem' 
       }}>
         <h2 style={{ fontSize: '2rem', fontWeight: 'bold' }}>
-          🍶 あなたの日本酒カードを選んでください
+          {title || '🍶 あなたの日本酒を選んでください'}
         </h2>
         <button
           onClick={onBack}
@@ -193,7 +200,7 @@ export default function CardSelection({ onCardSelect, onBack }: CardSelectionPro
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="日本酒名、蔵元、地域、タグで検索...（全件から検索）"
+            placeholder="日本酒名、蔵元、地域、タグで検索"
             style={{
               flex: 1,
               padding: '0.5rem',
@@ -235,49 +242,11 @@ export default function CardSelection({ onCardSelect, onBack }: CardSelectionPro
           color: '#555' 
         }}>
           {searchTerm ? 
-            `「${searchTerm}」の検索結果: ${filteredCards.length}件（全データベースから検索）` :
-            `${filteredCards.length}件の日本酒（全データベースから表示）`
+            `「${searchTerm}」の検索結果: ${filteredCards.length}件` :
+            `${filteredCards.length}件の日本酒`
           }
         </p>
       </div>
-
-      {/* 選択されたカード情報 */}
-      {selectedCard && (
-        <div style={{
-          backgroundColor: '#f0f8ff',
-          border: '2px solid #4CAF50',
-          borderRadius: '8px',
-          padding: '1rem',
-          marginBottom: '2rem',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center'
-        }}>
-          <div>
-            <h3 style={{ margin: 0, color: '#4CAF50' }}>
-              選択中: {selectedCard.name}
-            </h3>
-            <p style={{ margin: '0.5rem 0 0 0', color: '#444' }}>
-              {selectedCard.brewery} ({selectedCard.area})
-            </p>
-          </div>
-          <button
-            onClick={handleConfirm}
-            style={{
-              padding: '1rem 2rem',
-              fontSize: '1.1rem',
-              fontWeight: 'bold',
-              backgroundColor: '#4CAF50',
-              color: 'white',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer'
-            }}
-          >
-            この日本酒で戦う！
-          </button>
-        </div>
-      )}
 
       {/* カード一覧 */}
       <div style={{
@@ -291,8 +260,9 @@ export default function CardSelection({ onCardSelect, onBack }: CardSelectionPro
             <SakeCardComponent
               key={card.id}
               card={card}
-              isSelected={selectedCard?.id === card.id}
+              isSelected={false}
               onClick={() => handleCardClick(card)}
+              onBreweryClick={handleBreweryClick}
             />
           ))
         ) : (

@@ -12,6 +12,7 @@ interface GameResult {
   winner: 'player' | 'opponent';
   playerCard: SakeCard;
   opponentCard: SakeCard;
+  turnCount: number;
 }
 
 export default function GameManager() {
@@ -19,13 +20,15 @@ export default function GameManager() {
   const [playerCard, setPlayerCard] = useState<SakeCard | null>(null);
   const [opponentCard, setOpponentCard] = useState<SakeCard | null>(null);
   const [gameResult, setGameResult] = useState<GameResult | null>(null);
+  const [selectionStep, setSelectionStep] = useState<'player' | 'opponent'>('player');
 
   const startGame = () => {
     setGameState('cardSelection');
+    setSelectionStep('player');
   };
 
   const showRules = () => {
-    alert(`🍶 日本酒バトル ルール説明
+    alert(`🍶 Sake Battle ルール説明
 
 1. あなたの日本酒カードを選択します
 2. ランダムで選ばれた相手と戦います
@@ -43,13 +46,30 @@ export default function GameManager() {
 戦略的にカードを選んでバトルを楽しもう！`);
   };
 
-  const handleCardSelect = async (card: SakeCard) => {
-    setPlayerCard(card);
+  const handleCardSelect = (card: SakeCard) => {
+    if (selectionStep === 'player') {
+      setPlayerCard(card);
+      setSelectionStep('opponent');
+    } else {
+      setOpponentCard(card);
+      setGameState('battle');
+    }
+  };
+
+  const handleCancelSelection = () => {
+    if (selectionStep === 'opponent') {
+      setPlayerCard(null);
+      setSelectionStep('player');
+    }
+  };
+
+  const handleRandomOpponent = async () => {
+    if (!playerCard) return;
     
     try {
       // 少数のカードを取得して、ランダムで相手を選択
       const allCards = await SakenowaAPI.getSakeCards(20);
-      const filteredCards = allCards.filter(c => c.id !== card.id);
+      const filteredCards = allCards.filter(c => c.id !== playerCard.id);
       
       if (filteredCards.length === 0) {
         // フィルター後にカードがない場合のフォールバック
@@ -65,12 +85,13 @@ export default function GameManager() {
     }
   };
 
-  const handleBattleEnd = (winner: 'player' | 'opponent') => {
+  const handleBattleEnd = (winner: 'player' | 'opponent', turnCount: number) => {
     if (playerCard && opponentCard) {
       setGameResult({
         winner,
         playerCard,
-        opponentCard
+        opponentCard,
+        turnCount
       });
       setGameState('result');
     }
@@ -81,12 +102,30 @@ export default function GameManager() {
     setPlayerCard(null);
     setOpponentCard(null);
     setGameResult(null);
+    setSelectionStep('player');
   };
 
   const playAgain = () => {
-    setGameState('cardSelection');
-    setOpponentCard(null);
+    // 同じ対戦相手で再戦するため、opponentCardを保持
+    setGameState('battle');
     setGameResult(null);
+  };
+
+  const shareToX = () => {
+    if (!gameResult) return;
+    
+    const resultText = gameResult.winner === 'player' ? '勝利' : '敗北';
+    const emoji = gameResult.winner === 'player' ? '🎉' : '😢';
+    
+    const tweetText = `${emoji} 日本酒バトルで${resultText}！
+🍶 ${gameResult.playerCard.name} vs ${gameResult.opponentCard.name}
+⚔️ ${gameResult.turnCount}ターンで決着
+🏆 勝者: ${gameResult.winner === 'player' ? gameResult.playerCard.name : gameResult.opponentCard.name}
+
+#日本酒バトル`;
+
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+    window.open(url, '_blank', 'width=550,height=420');
   };
 
   if (gameState === 'menu') {
@@ -203,10 +242,86 @@ export default function GameManager() {
 
   if (gameState === 'cardSelection') {
     return (
-      <CardSelection 
-        onCardSelect={handleCardSelect}
-        onBack={resetGame}
-      />
+      <div style={{
+        padding: '2rem',
+        minHeight: '100vh',
+        backgroundColor: 'var(--background)'
+      }}>
+        <div style={{
+          maxWidth: '1200px',
+          margin: '0 auto'
+        }}>
+          {playerCard && selectionStep === 'opponent' && (
+            <div style={{
+              backgroundColor: '#f0f0f0',
+              padding: '1rem',
+              borderRadius: '8px',
+              marginBottom: '2rem',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <div>
+                <h3 style={{ color: '#333', margin: '0 0 0.5rem 0' }}>あなたの酒</h3>
+                <p style={{ color: '#666', margin: 0 }}>{playerCard.name} ({playerCard.brewery} - {playerCard.area})</p>
+              </div>
+              <div style={{ display: 'flex', gap: '1rem' }}>
+                <button
+                  onClick={handleRandomOpponent}
+                  style={{
+                    padding: '1rem 2rem',
+                    fontSize: '1.1rem',
+                    fontWeight: 'bold',
+                    backgroundColor: '#FF9800',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.3s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#F57C00';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = '#FF9800';
+                  }}
+                >
+                  🎲 ランダム対戦
+                </button>
+                <button
+                  onClick={handleCancelSelection}
+                  style={{
+                    padding: '1rem 2rem',
+                    fontSize: '1.1rem',
+                    fontWeight: 'bold',
+                    backgroundColor: '#f44336',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.3s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#d32f2f';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = '#f44336';
+                  }}
+                >
+                  キャンセル
+                </button>
+              </div>
+            </div>
+          )}
+
+          <CardSelection 
+            onCardSelect={handleCardSelect}
+            onBack={resetGame}
+            excludeCardId={selectionStep === 'opponent' ? playerCard?.id : undefined}
+            title={selectionStep === 'player' ? '🍶 あなたの日本酒カードを選んでください' : '🍶 対戦相手を選んでください'}
+          />
+        </div>
+      </div>
     );
   }
 
@@ -249,13 +364,22 @@ export default function GameManager() {
           
           <p style={{
             fontSize: '1.2rem',
-            marginBottom: '2rem',
+            marginBottom: '1rem',
             color: '#333'
           }}>
             {gameResult.winner === 'player' 
               ? `${gameResult.playerCard.name}が${gameResult.opponentCard.name}に勝利しました！`
-              : `${gameResult.opponentCard.name}に敗北しました...`
+              : `${gameResult.playerCard.name}は${gameResult.opponentCard.name}に敗北しました...`
             }
+          </p>
+
+          <p style={{
+            fontSize: '1rem',
+            marginBottom: '2rem',
+            color: '#666',
+            fontWeight: 'bold'
+          }}>
+            🎯 バトルターン数: {gameResult.turnCount}ターン
           </p>
 
           <div style={{
@@ -281,6 +405,29 @@ export default function GameManager() {
               }}
             >
               もう一度戦う
+            </button>
+            
+            <button
+              onClick={shareToX}
+              style={{
+                padding: '1rem 2rem',
+                fontSize: '1.1rem',
+                fontWeight: 'bold',
+                backgroundColor: '#1DA1F2',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                transition: 'background-color 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#1991DB';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#1DA1F2';
+              }}
+            >
+              🐦 結果をXに投稿
             </button>
             
             <button

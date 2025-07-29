@@ -7,13 +7,15 @@ interface SakeCardComponentProps {
   isSelected?: boolean;
   onClick?: () => void;
   showStats?: boolean;
+  onBreweryClick?: (brewery: string) => void;
 }
 
 export default function SakeCardComponent({ 
   card, 
   isSelected = false, 
   onClick, 
-  showStats = true
+  showStats = true,
+  onBreweryClick
 }: SakeCardComponentProps) {
   const cardStyle: React.CSSProperties = {
     border: `2px solid ${isSelected ? '#4CAF50' : '#ddd'}`,
@@ -31,16 +33,17 @@ export default function SakeCardComponent({
   };
 
   const statStyle: React.CSSProperties = {
-    display: 'flex',
-    justifyContent: 'space-between',
+    display: 'grid',
+    gridTemplateColumns: '1fr 70px 30px',
     alignItems: 'center',
+    gap: '0.5rem',
     padding: '0.25rem 0',
     fontSize: '0.9rem',
     color: '#333'
   };
 
   const statBarStyle = (value: number): React.CSSProperties => ({
-    width: '60px',
+    width: '100%',
     height: '6px',
     backgroundColor: '#e0e0e0',
     borderRadius: '3px',
@@ -70,7 +73,28 @@ export default function SakeCardComponent({
         
         <div style={{ fontSize: '0.85rem', color: '#444' }}>
           {card.brewery && (
-            <div>{card.brewery}</div>
+            <div>
+              {onBreweryClick ? (
+                <span
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onBreweryClick(card.brewery!);
+                  }}
+                  style={{
+                    cursor: 'pointer',
+                    color: '#2196F3',
+                    textDecoration: 'none',
+                    borderBottom: '1px dotted #2196F3'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+                  onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+                >
+                  {card.brewery}
+                </span>
+              ) : (
+                card.brewery
+              )}
+            </div>
           )}
           {card.area && (
             <div>{card.area}</div>
@@ -140,8 +164,8 @@ export default function SakeCardComponent({
           
           <div style={statStyle}>
             <span style={{ color: '#333', fontWeight: '500' }}>⚡ 重厚 (HP)</span>
-            <div style={statBarStyle(card.hp - 50)}>
-              <div style={statFillStyle(card.hp - 50)}></div>
+            <div style={statBarStyle(card.hp)}>
+              <div style={statFillStyle(card.hp)}></div>
             </div>
             <span style={{ fontSize: '0.8rem', color: '#555' }}>{card.hp}</span>
           </div>
