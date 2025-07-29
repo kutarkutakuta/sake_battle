@@ -74,8 +74,8 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
     try {
       setLoading(true);
       setError(null);
-      // 初期表示では検索APIを使用して全件取得
-      const sakeCards = await SakenowaAPI.searchSakeCards('', 30);
+      // 初期表示では少数のカードで高速表示
+      const sakeCards = await SakenowaAPI.searchSakeCards('', 20);
       if (sakeCards.length === 0) {
         setError('日本酒データが見つかりませんでした');
       } else {
@@ -101,6 +101,10 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
 
   const handleBreweryClick = (brewery: string) => {
     setSearchTerm(brewery);
+  };
+
+  const handleTagClick = (tag: string) => {
+    setSearchTerm(tag);
   };
 
   if (loading) {
@@ -168,37 +172,6 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
       margin: '0 auto',
       boxSizing: 'border-box'
     }}>
-      <style>{`
-        @media (max-width: 768px) {
-          .back-button {
-            font-size: 0.8rem !important;
-            padding: 0.4rem 0.8rem !important;
-          }
-        }
-      `}</style>
-      {/* 戻るボタン */}
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'flex-start', 
-        marginBottom: '1rem' 
-      }}>
-        <button
-          className="back-button"
-          onClick={onBack}
-          style={{
-            padding: '0.5rem 1rem',
-            backgroundColor: 'transparent',
-            color: 'var(--foreground)',
-            border: '2px solid var(--foreground)',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '0.9rem'
-          }}
-        >
-          ← 戻る
-        </button>
-      </div>
-      
       {/* ヘッダー */}
       <div style={{ 
         display: 'flex', 
@@ -258,23 +231,38 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
               color: '#4CAF50',
               fontSize: '0.9rem'
             }}>
-              検索中...
+              ⏳
             </div>
           )}
-          {searchTerm && (
+          {searchTerm && !isSearching && (
             <button
               onClick={() => setSearchTerm('')}
               style={{
-                padding: '0.5rem',
+                padding: '0.3rem 0.6rem',
                 backgroundColor: '#f44336',
                 color: 'white',
                 border: 'none',
-                borderRadius: '4px',
+                borderRadius: '50%',
                 cursor: 'pointer',
-                fontSize: '0.9rem'
+                fontSize: '1rem',
+                fontWeight: 'bold',
+                width: '2rem',
+                height: '2rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#d32f2f';
+                e.currentTarget.style.transform = 'scale(1.1)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#f44336';
+                e.currentTarget.style.transform = 'scale(1)';
               }}
             >
-              クリア
+              ×
             </button>
           )}
         </div>
@@ -306,6 +294,7 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
               isSelected={false}
               onClick={() => handleCardClick(card)}
               onBreweryClick={handleBreweryClick}
+              onTagClick={handleTagClick}
             />
           ))
         ) : (

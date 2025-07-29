@@ -33,6 +33,9 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   max-width: 100vw;
   overflow-x: hidden;
+  /* モバイルブラウザーのアドレスバー対応 */
+  min-height: 100vh;
+  min-height: 100dvh; /* Dynamic Viewport Height */
 }
 
 a {

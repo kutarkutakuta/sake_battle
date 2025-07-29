@@ -79,8 +79,8 @@ export default function GameManager() {
     if (!playerCard) return;
     
     try {
-      // 少数のカードを取得して、ランダムで相手を選択
-      const allCards = await SakenowaAPI.getSakeCards(20);
+      // 少数のカードを取得して、ランダムで相手を選択（ランダムオーダーで取得）
+      const allCards = await SakenowaAPI.getSakeCards(20, true);
       const filteredCards = allCards.filter(c => c.id !== playerCard.id);
       
       if (filteredCards.length === 0) {
@@ -94,6 +94,50 @@ export default function GameManager() {
     } catch (error) {
       console.error('対戦相手選択エラー:', error);
       alert('相手の選択に失敗しました。もう一度お試しください。');
+    }
+  };
+
+  const handleStrongOpponent = async () => {
+    if (!playerCard) return;
+    
+    try {
+      // より多くのカードを取得して、強敵を探す
+      const allCards = await SakenowaAPI.getSakeCards(100);
+      let strongCards = allCards.filter(c => 
+        c.id !== playerCard.id && 
+        c.rank && 
+        c.rank <= 5  // 5位以上に条件を緩和
+      );
+      
+      // 5位以内が見つからない場合は10位以内で再検索
+      if (strongCards.length === 0) {
+        strongCards = allCards.filter(c => 
+          c.id !== playerCard.id && 
+          c.rank && 
+          c.rank <= 10
+        );
+      }
+      
+      // それでも見つからない場合は、ランキング上位のカード（rankがある）を対象に
+      if (strongCards.length === 0) {
+        strongCards = allCards.filter(c => 
+          c.id !== playerCard.id && 
+          c.rank  // rankがあるカードなら強敵とみなす
+        );
+      }
+      
+      // 最終的に見つからない場合は通常のランダム選択にフォールバック
+      if (strongCards.length === 0) {
+        alert('現在強敵が見つかりません。ランダム対戦をお試しください。');
+        return;
+      }
+      
+      const strongOpponent = strongCards[Math.floor(Math.random() * strongCards.length)];
+      setOpponentCard(strongOpponent);
+      setGameState('battle');
+    } catch (error) {
+      console.error('強敵選択エラー:', error);
+      alert('強敵の選択に失敗しました。ランダム対戦をお試しください。');
     }
   };
 
@@ -146,11 +190,11 @@ export default function GameManager() {
       <div style={{ 
         fontFamily: 'Arial, sans-serif',
         display: 'grid',
-        gridTemplateRows: '20px 1fr 20px',
+        gridTemplateRows: '20px 1fr auto',
         alignItems: 'center',
         justifyItems: 'center',
-        minHeight: '100vh',
-        padding: isMobile ? '1rem 0.5rem' : '2rem 1rem',
+        minHeight: isMobile ? '100dvh' : '100vh',
+        padding: isMobile ? '1rem 0.5rem 2rem' : '2rem 1rem',
         gap: isMobile ? '2rem' : '4rem',
         boxSizing: 'border-box'
       }}>
@@ -171,7 +215,7 @@ export default function GameManager() {
             marginBottom: isMobile ? '0.5rem' : '1rem',
             lineHeight: '1.2'
           }}>
-            🍶 日本酒バトル {isMobile ? <br/> : null} ー Sake Battler ー
+            🍶 日本酒バトル {isMobile ? <br/> : null} <span style={{fontSize: '0.7em'}}>ー Sake Battler ー</span>
           </h1>
           
           <p style={{
@@ -236,7 +280,9 @@ export default function GameManager() {
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: '0.9rem'
+          fontSize: '0.9rem',
+          paddingBottom: isMobile ? '1rem' : '0.5rem',
+          marginTop: isMobile ? '1rem' : '0'
         }}>
           <a
             href="https://sakenowa.com"
@@ -262,7 +308,7 @@ export default function GameManager() {
   if (gameState === 'cardSelection') {
     return (
       <div style={{
-        padding: '2rem',
+        padding: isMobile ? '1rem 0.5rem' : '1.5rem 1rem',
         minHeight: '100vh',
         backgroundColor: 'var(--background)'
       }}>
@@ -270,12 +316,69 @@ export default function GameManager() {
           maxWidth: '1200px',
           margin: '0 auto'
         }}>
+          {/* ナビゲーションボタン */}
+          <div style={{ 
+            marginBottom: isMobile ? '1rem' : '1.5rem',
+            display: 'flex',
+            gap: '1rem',
+            flexWrap: 'wrap'
+          }}>
+            {selectionStep === 'opponent' ? (
+              <>
+                <button
+                  onClick={handleCancelSelection}
+                  style={{
+                    padding: '0.5rem 1rem',
+                    backgroundColor: 'transparent',
+                    color: 'var(--foreground)',
+                    border: '2px solid var(--foreground)',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '0.9rem'
+                  }}
+                >
+                  ← 戻る
+                </button>
+                
+                <button
+                  onClick={resetGame}
+                  style={{
+                    padding: '0.5rem 1rem',
+                    backgroundColor: 'transparent',
+                    color: 'var(--foreground)',
+                    border: '2px solid var(--foreground)',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '0.9rem'
+                  }}
+                >
+                  🏠 ホーム
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={resetGame}
+                style={{
+                  padding: '0.5rem 1rem',
+                  backgroundColor: 'transparent',
+                  color: 'var(--foreground)',
+                  border: '2px solid var(--foreground)',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  fontSize: '0.9rem'
+                }}
+              >
+                🏠 ホーム
+              </button>
+            )}
+          </div>
+
           {playerCard && selectionStep === 'opponent' && (
             <div style={{
               backgroundColor: '#f0f0f0',
-              padding: '1rem',
+              padding: isMobile ? '0.8rem' : '1rem',
               borderRadius: '8px',
-              marginBottom: '2rem',
+              marginBottom: isMobile ? '1rem' : '1.5rem',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center'
@@ -284,30 +387,62 @@ export default function GameManager() {
                 <h3 style={{ color: '#333', margin: '0 0 0.5rem 0' }}>あなたの酒</h3>
                 <p style={{ color: '#666', margin: 0 }}>{playerCard.name} ({playerCard.brewery} - {playerCard.area})</p>
               </div>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button
-                  onClick={handleRandomOpponent}
-                  style={{
-                    padding: '1rem 2rem',
-                    fontSize: '1.1rem',
-                    fontWeight: 'bold',
-                    backgroundColor: '#FF9800',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    transition: 'background-color 0.3s'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#F57C00';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '#FF9800';
-                  }}
-                >
-                  🎲 ランダム対戦
-                </button>
-              </div>
+            </div>
+          )}
+
+          {playerCard && selectionStep === 'opponent' && (
+            <div style={{
+              display: 'flex', 
+              gap: '1rem', 
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              marginBottom: isMobile ? '1.5rem' : '2rem'
+            }}>
+              <button
+                onClick={handleRandomOpponent}
+                style={{
+                  padding: isMobile ? '0.8rem 1.5rem' : '1rem 2rem',
+                  fontSize: isMobile ? '1rem' : '1.1rem',
+                  fontWeight: 'bold',
+                  backgroundColor: '#FF9800',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.3s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#F57C00';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#FF9800';
+                }}
+              >
+                🎲 ランダム対戦
+              </button>
+              
+              <button
+                onClick={handleStrongOpponent}
+                style={{
+                  padding: isMobile ? '0.8rem 1.5rem' : '1rem 2rem',
+                  fontSize: isMobile ? '1rem' : '1.1rem',
+                  fontWeight: 'bold',
+                  backgroundColor: '#f44336',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.3s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#d32f2f';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f44336';
+                }}
+              >
+                ⚔️ 強敵と対戦
+              </button>
             </div>
           )}
 
@@ -328,7 +463,7 @@ export default function GameManager() {
         playerCard={playerCard}
         opponentCard={opponentCard}
         onBattleEnd={handleBattleEnd}
-        onBack={() => setGameState('cardSelection')}
+        onBack={resetGame}
       />
     );
   }
@@ -339,9 +474,10 @@ export default function GameManager() {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        padding: '2rem',
+        padding: '1rem',
         minHeight: '100vh',
-        justifyContent: 'center'
+        maxHeight: '100vh',
+        overflow: 'hidden'
       }}>
         <style>{`
           @media (max-width: 768px) {
@@ -371,12 +507,13 @@ export default function GameManager() {
         <div style={{ 
           alignSelf: 'flex-start', 
           marginBottom: '1rem',
+          marginTop: '0.5rem',
           width: '100%',
-          maxWidth: '600px'
+          maxWidth: '800px'
         }}>
           <button
             className="back-button"
-            onClick={handleCancelSelection}
+            onClick={resetGame}
             style={{
               padding: '0.5rem 1rem',
               backgroundColor: 'transparent',
@@ -387,26 +524,40 @@ export default function GameManager() {
               fontSize: '0.9rem'
             }}
           >
-            ← メニューに戻る
+            🏠 ホーム
           </button>
         </div>
         
         <div className="result-container" style={{
           textAlign: 'center',
-          maxWidth: '600px',
-          padding: '2rem',
+          maxWidth: '800px',
+          width: '100%',
+          padding: '1.5rem',
           backgroundColor: gameResult.winner === 'player' ? '#e8f5e8' : '#ffeaea',
           borderRadius: '12px',
-          border: `3px solid ${gameResult.winner === 'player' ? '#4CAF50' : '#f44336'}`
+          border: `3px solid ${gameResult.winner === 'player' ? '#4CAF50' : '#f44336'}`,
+          flex: '1',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden'
         }}>
           <h2 className="result-title" style={{
             fontSize: '2.5rem',
-            marginBottom: '1rem',
+            marginBottom: '0.5rem',
             color: gameResult.winner === 'player' ? '#4CAF50' : '#f44336'
           }}>
             {gameResult.winner === 'player' ? '🎉 勝利！' : '😢 敗北...'}
           </h2>
           
+          <p style={{
+            fontSize: '1rem',
+            marginBottom: '0.5rem',
+            color: '#666',
+            fontWeight: 'bold'
+          }}>
+            🎯 バトルターン数: {gameResult.turnCount}ターン
+          </p>
+
           <p style={{
             fontSize: '1.2rem',
             marginBottom: '1rem',
@@ -418,25 +569,17 @@ export default function GameManager() {
             }
           </p>
 
-          <p style={{
-            fontSize: '1rem',
-            marginBottom: '2rem',
-            color: '#666',
-            fontWeight: 'bold'
-          }}>
-            🎯 バトルターン数: {gameResult.turnCount}ターン
-          </p>
-
           {/* バトルログセクション */}
           <div style={{
             backgroundColor: '#f9f9f9',
             border: '1px solid #ddd',
             borderRadius: '8px',
             padding: '1rem',
-            marginBottom: '2rem',
-            maxHeight: '300px',
+            marginBottom: '1.5rem',
+            flex: '1',
             overflowY: 'auto',
-            textAlign: 'left'
+            textAlign: 'left',
+            minHeight: '200px'
           }}>
             <h4 style={{ 
               margin: '0 0 1rem 0',

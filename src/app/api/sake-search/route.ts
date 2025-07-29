@@ -48,8 +48,9 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const query = searchParams.get('q');
     const limit = parseInt(searchParams.get('limit') || '100');
+    const randomOrder = searchParams.get('random') === 'true';
 
-    console.log(`[DEBUG] Search API called with query: "${query}", limit: ${limit}`);
+    console.log(`[DEBUG] Search API called with query: "${query}", limit: ${limit}, random: ${randomOrder}`);
 
     // 並行してすべてのAPIからデータを取得
     const [
@@ -149,6 +150,22 @@ export async function GET(request: NextRequest) {
                (brewery?.name?.toLowerCase().includes(searchTerm) ?? false) ||
                (area?.name?.toLowerCase().includes(searchTerm) ?? false) ||
                tagsList.some(tag => tag.toLowerCase().includes(searchTerm));
+      });
+    }
+
+    // ソート処理：ランダム対戦またはパラメータ無しの初期表示の場合はシャッフル、それ以外はランキング順
+    if (randomOrder || (!query && !searchParams.get('random'))) {
+      // Fisher-Yatesアルゴリズムでシャッフル
+      for (let i = candidateBrands.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidateBrands[i], candidateBrands[j]] = [candidateBrands[j], candidateBrands[i]];
+      }
+    } else {
+      // ランキングでソートして上位を優先
+      candidateBrands.sort((a: SakeBrand, b: SakeBrand) => {
+        const rankA = rankingsMap.get(a.id)?.rank || Number.MAX_SAFE_INTEGER;
+        const rankB = rankingsMap.get(b.id)?.rank || Number.MAX_SAFE_INTEGER;
+        return rankA - rankB;
       });
     }
 

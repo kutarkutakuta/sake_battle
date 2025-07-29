@@ -68,10 +68,11 @@ export class SakenowaAPI {
   }
 
   // ゲーム用にSakeCardを生成（sake-searchエンドポイントを使用）
-  static async getSakeCards(limit: number = 50): Promise<SakeCard[]> {
+  static async getSakeCards(limit: number = 50, randomOrder: boolean = false): Promise<SakeCard[]> {
     try {
-      console.log(`[DEBUG] getSakeCards: Fetching ${limit} cards...`);
-      const response = await fetch(`${API_BASE_URL}/sake-search?limit=${limit}`);
+      console.log(`[DEBUG] getSakeCards: Fetching ${limit} cards, random: ${randomOrder}...`);
+      const randomParam = randomOrder ? '&random=true' : '';
+      const response = await fetch(`${API_BASE_URL}/sake-search?limit=${limit}${randomParam}`);
       
       console.log(`[DEBUG] getSakeCards: Response status: ${response.status}`);
       

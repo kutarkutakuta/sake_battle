@@ -808,19 +808,21 @@ export default function BattleArena({
         
         @media (max-width: 400px) {
           .control-buttons {
-            flex-direction: column !important;
-            gap: 0.5rem !important;
+            gap: 0.3rem !important;
           }
           .control-buttons button {
-            min-width: auto !important;
-            flex: none !important;
+            min-width: 60px !important;
+            font-size: 0.8rem !important;
+            padding: 0.5rem 0.4rem !important;
+            flex: 1 1 auto !important;
           }
         }
       `}</style>
-      {/* 戻るボタン */}
+      {/* ナビゲーションボタン */}
       <div style={{ 
         display: 'flex', 
         justifyContent: 'flex-start', 
+        gap: '0.5rem',
         marginBottom: '0.5rem' 
       }}>
         <button
@@ -837,6 +839,21 @@ export default function BattleArena({
           }}
         >
           ← 戻る
+        </button>
+        <button
+          className="home-button"
+          onClick={onBack}
+          style={{
+            padding: '0.5rem 1rem',
+            backgroundColor: 'transparent',
+            color: 'var(--foreground)',
+            border: '2px solid var(--foreground)',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontSize: '0.9rem'
+          }}
+        >
+          🏠 ホーム
         </button>
       </div>
       
@@ -867,7 +884,7 @@ export default function BattleArena({
           minHeight: '120px'
         }}>
           <h4 style={{ 
-            margin: '0 0 0.4rem 0',
+            margin: '0 0 0.8rem 0',
             color: '#333',
             fontWeight: 'bold',
             fontSize: '1.1rem'
@@ -878,16 +895,15 @@ export default function BattleArena({
                 ? '🎯 あなたのターン' 
                 : '⏳ 相手のターン'
             }
+            {' '}
+            <span style={{
+              color: '#666',
+              fontSize: '0.8rem',
+              fontWeight: 'normal'
+            }}>
+              ターン数: {turnCount}
+            </span>
           </h4>
-          
-          <p style={{
-            margin: '0 0 0.8rem 0',
-            color: '#666',
-            fontSize: '0.9rem',
-            fontWeight: 'bold'
-          }}>
-            ターン {turnCount}
-          </p>
           
           {!battleState.isGameOver && battleState.turn === 'player' && (
             <div className="control-buttons" style={{ 
