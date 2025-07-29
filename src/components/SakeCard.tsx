@@ -9,6 +9,7 @@ interface SakeCardComponentProps {
   showStats?: boolean;
   onBreweryClick?: (brewery: string) => void;
   onTagClick?: (tag: string) => void;
+  onAreaClick?: (area: string) => void;
 }
 
 export default function SakeCardComponent({ 
@@ -17,7 +18,8 @@ export default function SakeCardComponent({
   onClick, 
   showStats = true,
   onBreweryClick,
-  onTagClick
+  onTagClick,
+  onAreaClick
 }: SakeCardComponentProps) {
   const cardStyle: React.CSSProperties = {
     border: `2px solid ${isSelected ? '#4CAF50' : '#ddd'}`,
@@ -111,13 +113,39 @@ export default function SakeCardComponent({
             </>
           )}
           {card.area && (
-            <span>{card.area}</span>
+            onAreaClick ? (
+              <span 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAreaClick(card.area!);
+                }}
+                style={{
+                  cursor: 'pointer',
+                  color: '#2196F3',
+                  borderBottom: '1px dotted #2196F3'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+                onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+              >
+                {card.area}
+              </span>
+            ) : (
+              <span>{card.area}</span>
+            )
           )}
           {card.rank && (
             <>
               <span style={{ color: '#999' }}>•</span>
               <span style={{ color: '#4CAF50', fontWeight: 'bold' }}>
                 {card.rank}位
+              </span>
+            </>
+          )}
+          {card.score && (
+            <>
+              <span style={{ color: '#999' }}>•</span>
+              <span style={{ color: '#FF9800', fontWeight: 'bold' }}>
+                ⭐{card.score.toFixed(2)}
               </span>
             </>
           )}
@@ -178,6 +206,16 @@ export default function SakeCardComponent({
             color: '#333'
           }}>
             バトルステータス
+            {card.score && card.score >= 3.5 && (
+              <span style={{ 
+                fontSize: '0.7rem', 
+                color: '#FF9800', 
+                fontWeight: 'normal',
+                marginLeft: '0.5rem'
+              }}>
+                ⭐人気補正あり
+              </span>
+            )}
           </h4>
           
           <div style={statStyle}>

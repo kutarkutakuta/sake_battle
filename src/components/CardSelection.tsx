@@ -70,6 +70,12 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
     return () => clearTimeout(debounceTimer);
   }, [searchTerm]); // cardsへの依存を削除
 
+  // 検索結果が更新された時にスクロールを上に戻す
+  useEffect(() => {
+    // ページの一番上にスクロール
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [filteredCards]);
+
   const loadCards = async () => {
     try {
       setLoading(true);
@@ -105,6 +111,10 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
 
   const handleTagClick = (tag: string) => {
     setSearchTerm(tag);
+  };
+
+  const handleAreaClick = (area: string) => {
+    setSearchTerm(area);
   };
 
   if (loading) {
@@ -295,6 +305,7 @@ export default function CardSelection({ onCardSelect, onBack, excludeCardId, tit
               onClick={() => handleCardClick(card)}
               onBreweryClick={handleBreweryClick}
               onTagClick={handleTagClick}
+              onAreaClick={handleAreaClick}
             />
           ))
         ) : (

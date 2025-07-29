@@ -24,13 +24,17 @@ const getFlavorBonus = (card: SakeCard) => {
     軽快: f.f6 / 5.0
   };
 
+  // 人気度ボーナス（scoreがある場合に段階的にボーナス、控えめに調整）
+  const popularityBonus = card.score ? Math.max(0, (card.score - 3.0) * 0.1) : 0;
+
   return {
     // 攻撃力ボーナス
     attackBonus: 
       flavorMultipliers.華やか * 0.3 +  // 攻撃↑↑ 
       flavorMultipliers.芳醇 * 0.15 +   // 攻撃↑
       flavorMultipliers.ドライ * 0.15 + // 攻撃↑
-      flavorMultipliers.軽快 * 0.15,    // 攻撃↑
+      flavorMultipliers.軽快 * 0.15 +   // 攻撃↑
+      popularityBonus * 0.15,           // 人気度による攻撃力ボーナス（0.5→0.15に削減）
     
     // 防御力ボーナス
     defenseBonus:
@@ -39,25 +43,30 @@ const getFlavorBonus = (card: SakeCard) => {
       flavorMultipliers.穏やか * 0.15 - // 防御↑
       flavorMultipliers.華やか * 0.1 -  // 防御↓
       flavorMultipliers.ドライ * 0.1 -  // 防御↓
-      flavorMultipliers.軽快 * 0.2,     // 防御↓↓
+      flavorMultipliers.軽快 * 0.2 +    // 防御↓↓
+      popularityBonus * 0.1,            // 人気度による防御力ボーナス（0.3→0.1に削減）
     
     // HP ボーナス
     hpBonus:
       flavorMultipliers.芳醇 * 0.2 +    // HP↑
-      flavorMultipliers.重厚 * 0.3,     // HP↑↑
+      flavorMultipliers.重厚 * 0.3 +    // HP↑↑
+      popularityBonus * 0.15,           // 人気度によるHPボーナス（0.4→0.15に削減）
     
     // 回復力ボーナス
     healingBonus:
-      flavorMultipliers.穏やか * 0.5,   // 回復↑
+      flavorMultipliers.穏やか * 0.5 +  // 回復↑
+      popularityBonus * 0.1,            // 人気度による回復力ボーナス（0.3→0.1に削減）
     
     // 特殊技発動率
     specialRate:
       flavorMultipliers.華やか * 0.15 + // 技発動率↑
-      flavorMultipliers.ドライ * 0.25,  // 技発動率↑↑
+      flavorMultipliers.ドライ * 0.25 + // 技発動率↑↑
+      popularityBonus * 0.05,           // 人気度による技発動率ボーナス（0.1→0.05に削減）
     
     // 先制率ボーナス
     speedBonus:
-      flavorMultipliers.軽快 * 0.2      // 先制率↑
+      flavorMultipliers.軽快 * 0.2 +    // 先制率↑
+      popularityBonus * 0.08            // 人気度による先制率ボーナス（0.2→0.08に削減）
   };
 };
 
@@ -1023,7 +1032,7 @@ export default function BattleArena({
           flexDirection: 'column',
           alignItems: 'center'
         }}>
-          <h3 style={{ marginBottom: '0.8rem', color: '#4CAF50', fontSize: '1.1rem' }}>あなたの酒</h3>
+          <h3 style={{ marginBottom: '0.3rem', color: '#4CAF50', fontSize: '1.1rem' }}>あなたの酒</h3>
           
           {/* HP・ゲージとカードを横並びに */}
           <div style={{
@@ -1126,7 +1135,7 @@ export default function BattleArena({
           flexDirection: 'column',
           alignItems: 'center'
         }}>
-          <h3 style={{ marginBottom: '0.8rem', color: '#f44336', fontSize: '1.1rem' }}>相手の酒</h3>
+          <h3 style={{ marginBottom: '0.3rem', color: '#f44336', fontSize: '1.1rem' }}>相手の酒</h3>
           
           {/* HP・ゲージとカードを横並びに */}
           <div style={{

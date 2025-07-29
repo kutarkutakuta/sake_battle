@@ -55,6 +55,11 @@ export default function GameManager() {
 • ドライ	攻撃↑	防御↓	技発動率↑↑
 • 軽快 	攻撃↑	防御↓↓	先制率↑
 
+⭐ 人気度システム:
+• スコア3.5以上の日本酒には軽微な人気補正が適用されます
+• 人気補正により各ステータスがわずかに強化されます
+• 人気酒対戦では高評価の日本酒と戦えます
+
 戦略的にカードを選んでバトルを楽しもう！`);
   };
 
@@ -62,6 +67,8 @@ export default function GameManager() {
     if (selectionStep === 'player') {
       setPlayerCard(card);
       setSelectionStep('opponent');
+      // 自分のカード選択後にスクロールを上部に移動
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setOpponentCard(card);
       setGameState('battle');
@@ -138,6 +145,50 @@ export default function GameManager() {
     } catch (error) {
       console.error('強敵選択エラー:', error);
       alert('強敵の選択に失敗しました。ランダム対戦をお試しください。');
+    }
+  };
+
+  const handlePopularOpponent = async () => {
+    if (!playerCard) return;
+    
+    try {
+      // より多くのカードを取得して、人気酒を探す
+      const allCards = await SakenowaAPI.getSakeCards(100);
+      let popularCards = allCards.filter(c => 
+        c.id !== playerCard.id && 
+        c.score && 
+        c.score >= 4.2  // スコア4.2以上の人気酒
+      );
+      
+      // 4.2以上が見つからない場合は4.0以上で再検索
+      if (popularCards.length === 0) {
+        popularCards = allCards.filter(c => 
+          c.id !== playerCard.id && 
+          c.score && 
+          c.score >= 4.0
+        );
+      }
+      
+      // それでも見つからない場合は、スコアがあるカード（人気がある）を対象に
+      if (popularCards.length === 0) {
+        popularCards = allCards.filter(c => 
+          c.id !== playerCard.id && 
+          c.score  // scoreがあるカードなら人気酒とみなす
+        );
+      }
+      
+      // 最終的に見つからない場合は通常のランダム選択にフォールバック
+      if (popularCards.length === 0) {
+        alert('現在人気酒が見つかりません。ランダム対戦をお試しください。');
+        return;
+      }
+      
+      const popularOpponent = popularCards[Math.floor(Math.random() * popularCards.length)];
+      setOpponentCard(popularOpponent);
+      setGameState('battle');
+    } catch (error) {
+      console.error('人気酒選択エラー:', error);
+      alert('人気酒の選択に失敗しました。ランダム対戦をお試しください。');
     }
   };
 
@@ -219,32 +270,33 @@ https://sake-battle.vercel.app/`;
       <div style={{ 
         fontFamily: 'Arial, sans-serif',
         display: 'grid',
-        gridTemplateRows: '20px 1fr auto',
-        alignItems: 'center',
+        gridTemplateRows: '10px 1fr auto',
+        alignItems: 'start',
         justifyItems: 'center',
         minHeight: isMobile ? '100dvh' : '100vh',
-        padding: isMobile ? '1rem 0.5rem 2rem' : '2rem 1rem',
-        gap: isMobile ? '2rem' : '4rem',
+        padding: isMobile ? '0.5rem 0.5rem 1rem' : '1rem 1rem',
+        gap: isMobile ? '1rem' : '2rem',
         boxSizing: 'border-box'
       }}>
         <main style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: isMobile ? '1.5rem' : '2rem',
+          gap: isMobile ? '1rem' : '1.5rem',
           gridRowStart: 2,
           alignItems: 'center',
           textAlign: 'center',
           width: '100%',
-          maxWidth: '600px'
+          maxWidth: '600px',
+          paddingTop: isMobile ? '7rem' : '8rem'
         }}>
           <h1 style={{
             fontSize: isMobile ? '2rem' : '3rem',
             fontWeight: 'bold',
             color: 'var(--foreground)',
-            marginBottom: isMobile ? '0.5rem' : '1rem',
+            marginBottom: isMobile ? '0.3rem' : '0.5rem',
             lineHeight: '1.2'
           }}>
-            🍶 日本酒バトル {isMobile ? <br/> : null} <span style={{fontSize: '0.7em'}}>ー Sake Battler ー</span>
+            🍶 日本酒バトル<br/><span style={{fontSize: '0.7em'}}>ー Sake Battler ー</span>
           </h1>
           
           <p style={{
