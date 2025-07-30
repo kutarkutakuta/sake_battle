@@ -145,7 +145,7 @@ export default function SakeCardComponent({
             <>
               <span style={{ color: '#999' }}>•</span>
               <span style={{ color: '#FF9800', fontWeight: 'bold' }}>
-                ⭐{card.score.toFixed(2)}
+                ⭐{card.score.toFixed(3)}
               </span>
             </>
           )}

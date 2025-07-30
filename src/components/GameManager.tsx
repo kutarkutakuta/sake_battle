@@ -174,7 +174,7 @@ export default function GameManager() {
         popularCards = allCards.filter(c => 
           c.id !== playerCard.id && 
           c.score && 
-          c.score >= 4.0
+          c.score >= 4.0  // スコア4.0以上で再検索
         );
       }
       
