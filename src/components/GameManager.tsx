@@ -584,7 +584,7 @@ https://sake-battle.vercel.app/`;
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        padding: isMobile ? '0.5rem' : '1rem',
+        padding: isMobile ? '1rem 0.5rem' : '1.5rem 1rem',
         minHeight: '100vh',
         boxSizing: 'border-box'
       }}>
@@ -600,7 +600,7 @@ https://sake-battle.vercel.app/`;
           <div style={{ 
             marginBottom: isMobile ? '2rem' : '3rem',
             display: 'flex',
-            gap: isMobile ? '0.5rem' : '1rem',
+            gap: isMobile ? '1rem' : '1.5rem',
             alignItems: 'center',
             flexWrap: 'wrap'
           }}>
