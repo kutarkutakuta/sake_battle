@@ -1070,7 +1070,7 @@ export default function BattleArena({
               <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                fontSize: '0.65rem',
+                fontSize: '0.8rem',
                 fontWeight: 'bold'
               }}>
                 <span style={{ color: '#ddd' }}>
@@ -1177,7 +1177,7 @@ export default function BattleArena({
               <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                fontSize: '0.65rem',
+                fontSize: '0.8rem',
                 fontWeight: 'bold'
               }}>
                 <span style={{ color: '#ddd' }}>
