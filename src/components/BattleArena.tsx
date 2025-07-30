@@ -56,8 +56,8 @@ const getFlavorBonus = (card: SakeCard) => {
     
     // 回復力ボーナス
     healingBonus:
-      flavorMultipliers.穏やか * 0.5 +  // 回復↑
-      popularityBonus * 0.1,            // 人気度による回復力ボーナス（0.3→0.1に削減）
+      flavorMultipliers.穏やか * 0.7 +  // 回復↑
+      popularityBonus * 0.15,            // 人気度による回復力ボーナス（0.3→0.1に削減）
     
     // 特殊技発動率
     specialRate:
@@ -402,9 +402,10 @@ export default function BattleArena({
       const healAmount = Math.round(enhancedHealing * randomMultiplier);
       const healSkillName = getHealSkillName(opponentCard);
       
-      // 相手の回復時もゲージが減少
-      setOpponentSpecialGauge(prev => Math.max(0, prev - 3)); // 回復時は3減少（5→3）
-      
+      // 回復時は回復量に応じてゲージが減少（最大40、最小20）
+      const gaugeDecrease = Math.max(20, Math.min(40, Math.round(healAmount / 10)));
+      setOpponentSpecialGauge(prev => Math.max(0, prev - gaugeDecrease));
+
       setBattleState(prev => {
         const opponentMaxHp = Math.round(opponentCard.hp * (1.0 + opponentBonus.hpBonus)); // 基本HPを等倍に
         const newOpponentHp = Math.min(opponentMaxHp, prev.opponentHp + healAmount);
@@ -540,7 +541,7 @@ export default function BattleArena({
       if (attackResult.damage > 0) {
         if (attackResult.isSpecial) {
           logMessage = `⚡⚡ ${playerCard.name}の必殺技《${skillName}》発動！！ ${attackResult.damage}ダメージ！⚡⚡`;
-          setTimeout(() => showOverlayMessage(`⚡⚡ ${playerCard.name}の必殺技《${skillName}》！ ${attackResult.damage}ダメージ！⚡⚡`, 'special', true), 100);
+          setTimeout(() => showOverlayMessage(`⚡⚡ ${playerCard.name}の必殺技《${skillName}》発動！！ ${attackResult.damage}ダメージ！⚡⚡`, 'special', true), 100);
         } else {
           logMessage = `${playerCard.name}の${skillName}！ ${attackResult.damage}ダメージ！`;
           setTimeout(() => showOverlayMessage(`${playerCard.name}の${skillName}！ ${attackResult.damage}ダメージ！`, 'damage', true), 100);
@@ -603,9 +604,10 @@ export default function BattleArena({
     const healAmount = Math.round(enhancedHealing * randomMultiplier);
     const healSkillName = getHealSkillName(playerCard);
     
-    // 回復時はゲージが減少
-    setPlayerSpecialGauge(prev => Math.max(0, prev - 3)); // 回復時は3減少（5→3）
-    
+    // 回復時は回復量に応じてゲージが減少（最大30、最小20）
+    const gaugeDecrease = Math.max(20, Math.min(30, Math.round(healAmount / 10)));
+    setPlayerSpecialGauge(prev => Math.max(0, prev - gaugeDecrease));
+
     setBattleState(prev => {
       const playerMaxHp = Math.round(playerCard.hp * (1.0 + playerBonus.hpBonus)); // 基本HPを等倍に
       const newPlayerHp = Math.min(playerMaxHp, prev.playerHp + healAmount);
