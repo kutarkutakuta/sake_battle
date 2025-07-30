@@ -398,6 +398,21 @@ https://sake-battle.vercel.app/`;
           >
             🍶 さけのわデータを利用しています
           </a>
+          <a
+            href="https://x.com/kutakutakutar"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              marginLeft: '0.7rem',
+              color: 'var(--foreground)',
+              textDecoration: 'none',
+              opacity: 0.7,
+              transition: 'opacity 0.3s'
+            }}
+          >
+            <span style={{fontWeight: 'bold'}}>@kutakutakutar</span>
+            <span style={{marginLeft: '0.3rem', fontSize: '1.1em'}}>🐦</span>
+          </a>
         </footer>
       </div>
     );
