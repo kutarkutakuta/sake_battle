@@ -32,7 +32,8 @@ const getFlavorBonus = (card: SakeCard) => {
   return {
     // 攻撃力ボーナス
     attackBonus: 
-      flavorMultipliers.華やか * 0.3 +  // 攻撃↑↑ 
+      flavorMultipliers.華やか * 0.2 +  // 攻撃↑↑ 
+      flavorMultipliers.重厚 * 0.1 +    // 攻撃↑
       flavorMultipliers.芳醇 * 0.15 +   // 攻撃↑
       flavorMultipliers.ドライ * 0.15 + // 攻撃↑
       flavorMultipliers.軽快 * 0.15 +   // 攻撃↑
@@ -41,7 +42,7 @@ const getFlavorBonus = (card: SakeCard) => {
     // 防御力ボーナス
     defenseBonus:
       flavorMultipliers.芳醇 * 0.15 +   // 防御↑
-      flavorMultipliers.重厚 * 0.45 +   // 防御↑↑↑
+      flavorMultipliers.重厚 * 0.5 +   // 防御↑↑↑
       flavorMultipliers.穏やか * 0.3 +  // 防御↑↑
       flavorMultipliers.華やか * 0.1 -  // 防御↓
       flavorMultipliers.ドライ * 0.1 -  // 防御↓
