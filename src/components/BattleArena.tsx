@@ -52,7 +52,7 @@ const getFlavorBonus = (card: SakeCard) => {
     // HP ボーナス
     hpBonus:
       flavorMultipliers.芳醇 * 0.2 +    // HP↑
-      flavorMultipliers.重厚 * 0.3 +    // HP↑↑
+      flavorMultipliers.重厚 * 0.4 +    // HP↑↑
       popularityBonus * 0.15,           // 人気度によるHPボーナス（0.4→0.15に削減）
     
     // 回復力ボーナス
