@@ -25,7 +25,31 @@ export const metadata: Metadata = {
     ],
     shortcut: '/favicon.png'
   },
-  manifest: '/manifest.json'
+  manifest: '/manifest.json',
+  openGraph: {
+    title: '日本酒バトル ー Sake Battler ー',
+    description: '日本酒のフレーバーチャートを使ったカードバトルゲーム',
+    url: 'https://sake-battle.vercel.app/',
+    siteName: '日本酒バトル ー Sake Battler ー',
+    images: [
+      {
+        url: 'https://sake-battle.vercel.app/icon.png',
+        width: 512,
+        height: 512,
+        alt: '日本酒バトル ー Sake Battler ー',
+      },
+    ],
+    locale: 'ja_JP',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    site: '@KutaKutar',
+    creator: '@KutaKutar',
+    title: '日本酒バトル ー Sake Battler ー',
+    description: '日本酒のフレーバーチャートを使ったカードバトルゲーム',
+    images: ['https://sake-battle.vercel.app/icon.png'],
+  },
 };
 
 export default function RootLayout({
