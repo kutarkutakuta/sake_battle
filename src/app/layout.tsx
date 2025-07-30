@@ -44,8 +44,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    site: '@KutaKutar',
-    creator: '@KutaKutar',
+    site: '@kutakutakutar',
+    creator: '@kutakutakutar',
     title: '日本酒バトル ー Sake Battler ー',
     description: '日本酒のフレーバーチャートを使ったカードバトルゲーム',
     images: ['https://sake-battle.vercel.app/icon.png'],
