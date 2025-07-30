@@ -14,6 +14,7 @@ interface GameResult {
   opponentCard: SakeCard;
   turnCount: number;
   battleLog: string[];
+  finalTechnique?: string; // 最後の技名を追加
 }
 
 export default function GameManager() {
@@ -45,8 +46,9 @@ export default function GameManager() {
 1. あなたの日本酒カードを選択します
 2. 対戦相手を選択します
 3. ターン制で攻撃または回復を選択できます
-4. 酔いゲージが溜まると奥義が発動可能になります
-5. HPが0になった方が負けです
+4. 攻撃または回避時に酔いゲージが増えます
+5. 酔いゲージが溜まると奥義が発動可能になります
+6. HPが0になった方が負けです
 
 📊 ステータス説明:
 • 華やか: 攻撃↑↑	防御↓	技発動率↑
@@ -73,6 +75,8 @@ export default function GameManager() {
     } else {
       setOpponentCard(card);
       setGameState('battle');
+      // 対戦相手選択後にもスクロールを上部に移動
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -99,6 +103,8 @@ export default function GameManager() {
       const randomOpponent = filteredCards[Math.floor(Math.random() * filteredCards.length)];
       setOpponentCard(randomOpponent);
       setGameState('battle');
+      // ランダム対戦相手選択後にスクロールを上部に移動
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       console.error('対戦相手選択エラー:', error);
       alert('相手の選択に失敗しました。もう一度お試しください。');
@@ -143,6 +149,8 @@ export default function GameManager() {
       const strongOpponent = strongCards[Math.floor(Math.random() * strongCards.length)];
       setOpponentCard(strongOpponent);
       setGameState('battle');
+      // 強敵選択後にスクロールを上部に移動
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       console.error('強敵選択エラー:', error);
       alert('強敵の選択に失敗しました。ランダム対戦をお試しください。');
@@ -193,14 +201,15 @@ export default function GameManager() {
     }
   };
 
-  const handleBattleEnd = (winner: 'player' | 'opponent', turnCount: number, battleLog: string[]) => {
+  const handleBattleEnd = (winner: 'player' | 'opponent', turnCount: number, battleLog: string[], finalTechnique?: string) => {
     if (playerCard && opponentCard) {
       setGameResult({
         winner,
         playerCard,
         opponentCard,
         turnCount,
-        battleLog
+        battleLog,
+        finalTechnique
       });
       setGameState('result');
     }
@@ -234,31 +243,13 @@ export default function GameManager() {
     const resultText = gameResult.winner === 'player' ? '勝利' : '敗北';
     const emoji = gameResult.winner === 'player' ? '🎉' : '😢';
     
-    // 最後のログから技名を抽出
-    const lastLog = gameResult.battleLog[gameResult.battleLog.length - 2]; // 最後から2番目（勝利ログの直前）
+    // 最後の技情報を使用
     let finalTechniqueText = '';
-    
-    if (lastLog) {
-      // 技名の抽出（《》で囲まれた技名を探す）
-      const techniqueMatch = lastLog.match(/《(.+?)》/);
-      if (techniqueMatch) {
-        const technique = techniqueMatch[1];
-        if (gameResult.winner === 'player') {
-          finalTechniqueText = `\n🗡️ 決め技: ${technique}`;
-        } else {
-          finalTechniqueText = `\n💀 やられた技: ${technique}`;
-        }
+    if (gameResult.finalTechnique) {
+      if (gameResult.winner === 'player') {
+        finalTechniqueText = `\n🗡️ 決め技: ${gameResult.finalTechnique}`;
       } else {
-        // 《》がない場合は、技名っぽい部分を抽出
-        const simpleMatch = lastLog.match(/([\w\s・]+)！/);
-        if (simpleMatch) {
-          const technique = simpleMatch[1].replace(/の$/, ''); // 「の」を除去
-          if (gameResult.winner === 'player') {
-            finalTechniqueText = `\n🗡️ 決め技: ${technique}`;
-          } else {
-            finalTechniqueText = `\n💀 やられた技: ${technique}`;
-          }
-        }
+        finalTechniqueText = `\n💀 やられた技: ${gameResult.finalTechnique}`;
       }
     }
     

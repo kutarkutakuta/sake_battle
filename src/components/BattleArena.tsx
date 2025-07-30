@@ -7,7 +7,7 @@ import SakeCardComponent from '@/components/SakeCard';
 interface BattleArenaProps {
   playerCard: SakeCard;
   opponentCard: SakeCard;
-  onBattleEnd: (winner: 'player' | 'opponent', turnCount: number, battleLog: string[]) => void;
+  onBattleEnd: (winner: 'player' | 'opponent', turnCount: number, battleLog: string[], finalTechnique?: string) => void;
   onBack: () => void;
   onHome: () => void;
   isMobile?: boolean;
@@ -114,6 +114,7 @@ export default function BattleArena({
   const [opponentSpecialGauge, setOpponentSpecialGauge] = useState(0); // 必殺技ゲージ（0-100）
   const [overlayMessage, setOverlayMessage] = useState<string | null>(null); // オーバーレイメッセージ
   const [overlayMessageType, setOverlayMessageType] = useState<'normal' | 'damage' | 'special' | 'healing' | 'normal-player' | 'damage-player' | 'special-player' | 'healing-player' | 'normal-opponent' | 'damage-opponent' | 'special-opponent' | 'healing-opponent'>('normal'); // メッセージタイプ
+  const [lastTechnique, setLastTechnique] = useState<string | null>(null); // 最後の技を記憶
   const battleLogRef = useRef<HTMLDivElement>(null);
   const overlayTimerRef = useRef<NodeJS.Timeout | null>(null); // タイマーIDをuseRefで管理
 
@@ -339,6 +340,9 @@ export default function BattleArena({
       // 必殺技ゲージ技を使用
       const attackResult = calculateDamage(opponentCard, playerCard, true);
       const skillName = getUltimateSkillName(opponentCard);
+      
+      // 最後の技を記憶
+      setLastTechnique(skillName);
       setOpponentSpecialGauge(0); // ゲージリセット
       setBattleState(prev => {
         const newPlayerHp = Math.max(0, prev.playerHp - attackResult.damage);
@@ -386,9 +390,14 @@ export default function BattleArena({
         ? getSpecialAttackName(opponentCard) 
         : getAttackSkillName(opponentCard);
       
+      // 最後の技を記憶
+      setLastTechnique(skillName);
+      
       // ゲージ増加処理
       if (attackResult.evaded) {
-        setOpponentSpecialGauge(prev => Math.min(100, prev + 20)); // 回避された時は20増加（15→20）
+        // 回避側（プレイヤー）の酔いゲージを増加
+        setPlayerSpecialGauge(prev => Math.min(100, prev + 20)); // 回避した側は20増加
+        setOpponentSpecialGauge(prev => Math.min(100, prev + 10)); // 攻撃側は通常の増加量
       } else {
         setOpponentSpecialGauge(prev => Math.min(100, prev + 15)); // 攻撃時は15増加（10→15）
       }
@@ -445,7 +454,7 @@ export default function BattleArena({
       }));
       
       setTimeout(() => {
-        onBattleEnd(winner, turnCount, battleState.battleLog);
+        onBattleEnd(winner, turnCount, battleState.battleLog, lastTechnique || undefined);
       }, 2000); // 3000ms → 2000ms に短縮
     }
   }, [battleState.playerHp, battleState.opponentHp]);
@@ -476,9 +485,14 @@ export default function BattleArena({
       ? getSpecialAttackName(playerCard) 
       : getAttackSkillName(playerCard);
     
+    // 最後の技を記憶
+    setLastTechnique(skillName);
+    
     // ゲージ増加処理
     if (attackResult.evaded) {
-      setPlayerSpecialGauge(prev => Math.min(100, prev + 20)); // 回避された時は20増加（15→20）
+      // 回避側（相手）の酔いゲージを増加
+      setOpponentSpecialGauge(prev => Math.min(100, prev + 20)); // 回避した側は20増加
+      setPlayerSpecialGauge(prev => Math.min(100, prev + 10)); // 攻撃側は通常の増加量
     } else {
       setPlayerSpecialGauge(prev => Math.min(100, prev + 15)); // 攻撃時は15増加（10→15）
     }
@@ -518,6 +532,9 @@ export default function BattleArena({
     setIsAnimating(true);
     const attackResult = calculateDamage(playerCard, opponentCard, true);
     const skillName = getUltimateSkillName(playerCard);
+    
+    // 最後の技を記憶
+    setLastTechnique(skillName);
     
     setPlayerSpecialGauge(0); // ゲージリセット
     
@@ -825,16 +842,16 @@ export default function BattleArena({
         marginBottom: '1rem'
       }}>
         <div style={{
-          padding: '1rem',
+          padding: '0.6rem',
           backgroundColor: '#f5f5f5',
           borderRadius: '8px',
           marginBottom: '0.5rem',
           maxWidth: '500px',
           margin: '0 auto 0.5rem',
-          minHeight: '120px'
+          minHeight: '90px'
         }}>
           <h4 style={{ 
-            margin: '0 0 0.8rem 0',
+            margin: '0 0 0.5rem 0',
             color: '#333',
             fontWeight: 'bold',
             fontSize: '1.1rem'
@@ -861,21 +878,21 @@ export default function BattleArena({
               justifyContent: 'center',
               gap: isMobile ? '0.8rem' : '1rem',
               flexWrap: 'wrap',
-              marginTop: isMobile ? '0.5rem' : '1rem'
+              marginTop: isMobile ? '0.3rem' : '0.6rem'
             }}>
               <button
                 onClick={playerAttack}
                 disabled={isAnimating}
                 style={{
-                  padding: '0.75rem 1rem',
+                  padding: '0.5rem 0.8rem',
                   backgroundColor: isAnimating ? '#ccc' : '#f44336',
                   color: 'white',
                   border: 'none',
                   borderRadius: '4px',
                   cursor: isAnimating ? 'not-allowed' : 'pointer',
-                  fontSize: '0.95rem',
+                  fontSize: '0.9rem',
                   fontWeight: 'bold',
-                  minWidth: '85px',
+                  minWidth: '75px',
                   flex: '1 1 auto'
                 }}
               >
@@ -885,17 +902,17 @@ export default function BattleArena({
                 onClick={playerUltimateAttack}
                 disabled={isAnimating || playerSpecialGauge < 100}
                 style={{
-                  padding: '0.75rem 1rem',
+                  padding: '0.5rem 0.8rem',
                   backgroundColor: isAnimating || playerSpecialGauge < 100 ? '#666' : '#FF6347',
                   color: 'white',
                   border: playerSpecialGauge >= 100 ? '2px solid #FFD700' : 'none',
                   borderRadius: '4px',
                   cursor: isAnimating || playerSpecialGauge < 100 ? 'not-allowed' : 'pointer',
-                  fontSize: '0.95rem',
+                  fontSize: '0.9rem',
                   fontWeight: 'bold',
                   boxShadow: playerSpecialGauge >= 100 ? '0 0 15px #FFD700' : 'none',
                   animation: playerSpecialGauge >= 100 ? 'pulse 1.5s infinite' : 'none',
-                  minWidth: '85px',
+                  minWidth: '75px',
                   flex: '1 1 auto'
                 }}
               >
@@ -905,15 +922,15 @@ export default function BattleArena({
                 onClick={playerHeal}
                 disabled={isAnimating}
                 style={{
-                  padding: '0.75rem 1rem',
+                  padding: '0.5rem 0.8rem',
                   backgroundColor: isAnimating ? '#ccc' : '#4CAF50',
                   color: 'white',
                   border: 'none',
                   borderRadius: '4px',
                   cursor: isAnimating ? 'not-allowed' : 'pointer',
-                  fontSize: '0.95rem',
+                  fontSize: '0.9rem',
                   fontWeight: 'bold',
-                  minWidth: '85px',
+                  minWidth: '75px',
                   flex: '1 1 auto'
                 }}
               >
