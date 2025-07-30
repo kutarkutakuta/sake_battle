@@ -492,7 +492,7 @@ https://sake-battle.vercel.app/`;
               alignItems: 'center'
             }}>
               <div>
-                <h3 style={{ color: '#333', margin: '0 0 0.5rem 0' }}>あなたの酒</h3>
+                <h3 style={{ marginBottom: '0.3rem', color: '#4CAF50', fontSize: '1.1rem' }}>あなたの酒</h3>
                 <p style={{ color: '#666', margin: 0 }}>{playerCard.name} ({playerCard.brewery} - {playerCard.area})</p>
               </div>
             </div>
