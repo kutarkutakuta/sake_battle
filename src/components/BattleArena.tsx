@@ -42,7 +42,7 @@ const getFlavorBonus = (card: SakeCard) => {
     // 防御力ボーナス
     defenseBonus:
       flavorMultipliers.芳醇 * 0.15 +   // 防御↑
-      flavorMultipliers.重厚 * 0.5 +   // 防御↑↑↑
+      flavorMultipliers.重厚 * 0.5 +    // 防御↑↑↑
       flavorMultipliers.穏やか * 0.3 +  // 防御↑↑
       flavorMultipliers.華やか * 0.1 -  // 防御↓
       flavorMultipliers.ドライ * 0.1 -  // 防御↓
@@ -57,8 +57,8 @@ const getFlavorBonus = (card: SakeCard) => {
     
     // 回復力ボーナス
     healingBonus:
-      flavorMultipliers.穏やか * 0.7 +  // 回復↑
-      popularityBonus * 0.15,            // 人気度による回復力ボーナス（0.3→0.1に削減）
+      flavorMultipliers.穏やか * 0.7 +   // 回復↑
+      popularityBonus * 0.15,           // 人気度による回復力ボーナス（0.3→0.1に削減）
     
     // 特殊技発動率
     specialRate:
@@ -75,7 +75,7 @@ const getFlavorBonus = (card: SakeCard) => {
     evasionBonus:
       flavorMultipliers.軽快 * 0.3 +    // 回避率↑↑
       flavorMultipliers.芳醇 * 0.1 -    // 回避率↑
-      flavorMultipliers.重厚 * 0.15 +   // 回避率↓
+      flavorMultipliers.重厚 * 0.1 +    // 回避率↓
       popularityBonus * 0.05            // 人気度による回避率ボーナス
   };
 };
